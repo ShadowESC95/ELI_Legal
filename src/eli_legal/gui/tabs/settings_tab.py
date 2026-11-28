@@ -178,8 +178,32 @@ class SettingsTab(Tab):
             )
         )
         box.addWidget(self._server_card())
+        self.share_prefs = QCheckBox(
+            "When ELI v3 opens ELI Legal, give ELI this installation's working preferences (the "
+            "default jurisdiction, the language of the documents it reads). Never anything about "
+            "a person, matter, client or case."
+        )
+        self.share_prefs.setChecked(bool(self.sv.ctx.settings.share_preferences_with_eli_v3))
+        self.share_prefs.clicked.connect(self._share_prefs)
+        box.addWidget(card("ELI v3", self.share_prefs))
         box.addWidget(card("Network", self.blocked), 1)
         self.inner.addTab(page, "System")
+
+    def _share_prefs(self, on: bool) -> None:
+        what = (
+            "give ELI v3 this installation's working preferences when it opens ELI Legal"
+            if on
+            else "stop giving ELI v3 the working preferences"
+        )
+        done = self.session.decide(
+            self,
+            what,
+            lambda: self.sv.config.set_share_preferences(
+                actor_id=self.actor, on=on, persist_to=ENV_FILE
+            ),
+        )
+        if done is None:
+            self.share_prefs.setChecked(bool(self.sv.ctx.settings.share_preferences_with_eli_v3))
 
     # ── the server, for everyone on a case ───────────────────────────────────
     def _server_card(self) -> QWidget:

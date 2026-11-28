@@ -170,8 +170,9 @@ def test_no_decision_can_be_taken_through_a_host_capability():
     assert DECISIONS_NOT_EXPOSED
 
 
-def test_the_adapters_may_import_three_host_modules_and_nothing_else():
+def test_the_adapters_may_import_four_host_modules_and_nothing_else():
     assert ALLOWED_HOST_MODULES == {
+        "eli.bundles.shared_memory",
         "eli.cognition.gguf_inference",
         "eli.core.netguard",
         "eli.tools.registry.capability_registry",

@@ -289,6 +289,33 @@ class ConfigService:
             **options,
         )
 
+    def set_share_preferences(
+        self, *, actor_id: str, on: bool, persist_to: Path | None = None
+    ) -> bool:
+        """Whether ELI Legal gives ELI v3, when ELI v3 opens it, this installation's own working
+        preferences (the default jurisdiction, the language of the documents it reads): never
+        anything about a person, matter, client or case. Off unless switched on."""
+        self.ctx.authorizer().require_global(actor_id, "config.manage")
+        self.ctx.settings.share_preferences_with_eli_v3 = on
+        if persist_to is not None:
+            _update_env_file(
+                persist_to, {"ELI_LEGAL_SHARE_PREFERENCES_WITH_ELI_V3": "true" if on else "false"}
+            )
+        from eli_legal.adapters.eli_v3 import preferences
+
+        shared = preferences.share(self.ctx.settings) if on else False
+        self.ctx.log(
+            "configuration_changed",
+            actor_id=actor_id,
+            matter_id="-",
+            action="config.manage",
+            subject_id="share_preferences_with_eli_v3",
+            outcome="on" if on else "off",
+            object_type="configuration",
+            payload={"given_to_eli_v3_now": shared},
+        )
+        return shared
+
 
 class NetworkControl:
     """Hard offline: the kernel refuses every network connection (security/hard_offline.py).

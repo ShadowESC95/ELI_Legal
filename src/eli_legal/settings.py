@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # Offered first when a matter is opened. EU: Union law, and any member state's decisions by
     # their European Case Law Identifier. Choose a national pack where one exists.
     default_jurisdiction: str = "EU"
+    # When ELI v3 opens ELI Legal, give ELI this installation's own working preferences (the default
+    # jurisdiction, the language of the documents it reads), so ELI knows them elsewhere. Off unless
+    # switched on; never anything about a person, matter, client or case (adapters/eli_v3/preferences.py).
+    share_preferences_with_eli_v3: bool = False
     network_default: str = "deny"
     log_level: str = "INFO"
 

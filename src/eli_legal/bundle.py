@@ -61,6 +61,9 @@ def launch(argv: list[str] | None = None, *, host: dict[str, Any] | None = None)
     if Settings().inference == "none":
         os.environ.setdefault("ELI_LEGAL_INFERENCE", "eli_v3")
         os.environ.setdefault("ELI_LEGAL_INFERENCE_MODEL", "eli_v3")
+    from eli_legal.adapters.eli_v3 import preferences
+
+    preferences.share(Settings())  # only if the person switched it on; nothing about matters
     if argv and argv[0] not in ("gui",):
         from eli_legal.cli import main as cli_main
 

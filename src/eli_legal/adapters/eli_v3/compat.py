@@ -11,6 +11,8 @@ class EliV3Unavailable(RuntimeError):
 # The complete list of host modules ELI Legal may import. A test asserts nothing else is used.
 ALLOWED_HOST_MODULES = frozenset(
     {
+        # what ELI Legal may give ELI v3 to know: its own working preferences, opt-in (preferences.py)
+        "eli.bundles.shared_memory",
         "eli.cognition.gguf_inference",
         "eli.core.netguard",
         "eli.tools.registry.capability_registry",

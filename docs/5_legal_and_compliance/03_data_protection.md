@@ -168,3 +168,13 @@ applies.
 - A retention schedule for matters, and for the audit ledger.
 - A processor contract, if anyone outside the organisation has access.
 - The breach procedure, naming who decides and who notifies.
+
+## What ELI v3 is given
+
+Nothing, unless an administrator switches it on (Settings → System → ELI v3; confirmed with a
+passphrase and recorded in the ledger). Then, only when ELI v3 opens ELI Legal, ELI v3 is given this
+installation's own working preferences: the default jurisdiction and the language of the documents
+it reads. These are not personal data. Nothing about a person, a matter, a client or a case is ever
+given, nor any path or reference; ELI v3 itself refuses anything from ELI Legal but preferences, and
+keeps them in a database of ELI Legal's own that the person can read and erase there. ELI Legal on
+its own connects nowhere for this (control DG-01.52).
