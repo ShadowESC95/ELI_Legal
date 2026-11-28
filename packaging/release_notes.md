@@ -4,11 +4,13 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 
 ## New in this version
 
-- **Fully offline, licence included.** ELI Legal never goes online for its licence: no licence server, no activation online, nothing sent, ever. A licence covers a number of computers, each with its own key: send the seller your licence number and this computer's activation code (**Help → Licence…** shows it, or `eli-legal licence code`; a one-way code made from the operating system's install id), and enter the key you get back. It works on that computer only.
-- **Moving to a new computer:** **Deactivate this computer** in the licence window (or `eli-legal licence deactivate`) removes the key here; tell the seller, who frees its seat.
-- **Buy a licence…** opens https://geteli.tech in your browser; nothing else is opened or sent.
-- **A licence is needed wherever ELI Legal is installed,** including a copy installed with pip; only a developer's git checkout of the source runs without one.
-- Only an ELI Legal key, or an ELI v3 key sold with ELI Legal included, opens ELI Legal. eli-sdk 1.3.0. (0.8.21 was not published.)
+- **Every copy needs a licence or the trial,** a copy run from a git checkout of the source too: a clone of the repository ran ELI Legal with no licence. Installed copies are unchanged.
+- **Intel Macs: cryptography is the current version,** built with its own OpenSSL inside; the version shipped before had known vulnerabilities (PYSEC-2026-3552, -3553, -3554). Apple-silicon Macs, Windows and Linux already had it.
+- **The licence schedule says what is true about your data at rest (§5.2):** the databases (SQLCipher) and every case file (AES-256-GCM) are encrypted; the keys are on the same machine, so full-disk encryption is still needed.
+- **ELI v3 can be given this installation's working preferences,** the default jurisdiction and the language of the documents it reads, when ELI v3 opens ELI Legal: off unless an administrator switches it on (**Settings → System → ELI v3**, confirmed with a passphrase and recorded). Never anything about a person, matter, client or case (control DG-01.52).
+- **Every package is held at an exact version** (requirements.lock.txt), for every system and Python, so a new upstream release cannot change a build or an install.
+- The licence says what is true about the source: not open source, and published for inspection only; reading it grants no licence.
+- Licensing stays fully offline: a licence covers a number of computers, each with its own key from the seller (**Help → Licence…** shows this computer's activation code). Only an ELI Legal key, or an ELI v3 key sold with ELI Legal included, opens ELI Legal.
 
 ## Still to know
 
