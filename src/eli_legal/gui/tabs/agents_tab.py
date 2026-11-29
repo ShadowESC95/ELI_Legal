@@ -101,9 +101,12 @@ class AgentsTab(Tab):
             pill.setText(f"{agent.name}{mark}")
             pill.setChecked(step_id == self._picked)
             pill.setStyleSheet(
-                f"QPushButton {{ border: 1.5px {border} {colour}; color: {colour}; background: #0f1620;"
-                " border-radius: 12px; padding: 6px 12px; text-align: left; }"
-                "QPushButton:checked { background: #1f2a3a; color: #ffffff; }"
+                f"QPushButton {{ border: 1.5px {border} {theme.alpha(colour, 0.7)}; color: {colour}; "
+                f"background: {theme.alpha(colour, 0.07)}; border-radius: 12px; padding: 6px 12px; "
+                "text-align: left; }"
+                f"QPushButton:hover {{ background: {theme.alpha(colour, 0.16)}; }}"
+                f"QPushButton:checked {{ background: {theme.alpha(colour, 0.22)}; border: 2px {border} "
+                f"{colour}; color: #ffffff; }}"
             )
             pill.setToolTip(f"{status} — {agent.role}")
         self._show(self._picked)

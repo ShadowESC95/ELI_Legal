@@ -29,10 +29,11 @@ class JourneyBar(QFrame):
         self.session, self.go = session, go
         self.setObjectName("journey")
         self.setStyleSheet(
-            f"QFrame#journey {{ border-bottom: 1px solid {theme.BORDER}; background: {theme.PANEL}; }}"
+            f"QFrame#journey {{ border: none; border-bottom: 1px solid {theme.HAIRLINE}; "
+            f"background: {theme.GLASS}; }}"
         )
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(12, 6, 12, 6)
+        outer.setContentsMargins(16, 8, 16, 8)
         outer.setSpacing(4)
         top = QHBoxLayout()
         self.where = QLabel("")
@@ -94,10 +95,13 @@ class JourneyBar(QFrame):
             self._keys[index] = stage.key
             b.setText(f"{index + 1}. {stage.title} {_MARK.get(stage.state, '')}".strip())
             b.setToolTip(stage.detail or stage.title)
-            weight = "2px" if stage is current else "1px"
+            here = stage is current
             b.setStyleSheet(
-                f"QPushButton {{ border: {weight} solid {colour}; border-radius: 12px; "
-                f"color: {colour}; padding: 3px 10px; background: transparent; }}"
+                f"QPushButton {{ border: {'2px' if here else '1px'} solid "
+                f"{colour if here else theme.alpha(colour, 0.45)}; border-radius: 13px; color: {colour}; "
+                f"padding: 3px 12px; background: {theme.alpha(colour, 0.16 if here else 0.07)}; "
+                f"font-weight: {600 if here else 500}; }}"
+                f"QPushButton:hover {{ background: {theme.alpha(colour, 0.24)}; }}"
             )
             b.show()
         for extra in self.stage_buttons[len(guide.stages) :]:

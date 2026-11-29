@@ -165,10 +165,11 @@ class HomeTab(Tab):
             box.setAlignment(Qt.AlignmentFlag.AlignCenter)
             box.setMinimumHeight(48)
             colour = _STAGE_COLOUR.get(stage.state, theme.IDLE)
-            weight = "2px" if stage.state == "current" else "1px"
+            now = stage.state == "current"
             box.setStyleSheet(
-                f"border: {weight} solid {colour}; border-radius: 8px; color: {colour};"
-                " padding: 4px;"
+                f"border: {'2px' if now else '1px'} solid {colour if now else theme.alpha(colour, 0.45)}; "
+                f"border-radius: 12px; color: {colour}; padding: 6px; "
+                f"background: {theme.alpha(colour, 0.14 if now else 0.06)};"
             )
             self.stages.addWidget(box, 1)
         if not guide.steps:
@@ -180,7 +181,8 @@ class HomeTab(Tab):
         holder = QFrame()
         holder.setProperty("role", "step")
         holder.setStyleSheet(
-            f"QFrame[role='step'] {{ border: 1px solid {theme.BORDER}; border-radius: 8px; }}"
+            f"QFrame[role='step'] {{ background: {theme.GLASS}; border: 1px solid "
+            f"{theme.alpha(theme.BRAND_A, 0.45) if primary else theme.HAIRLINE}; border-radius: 12px; }}"
         )
         line = QHBoxLayout(holder)
         text = label(

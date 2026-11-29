@@ -4,7 +4,7 @@ import threading
 from typing import Any
 
 from PySide6.QtCore import QByteArray, QObject, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QCloseEvent, QGuiApplication
+from PySide6.QtGui import QAction, QCloseEvent, QColor, QFont, QGuiApplication
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -31,9 +31,10 @@ from eli_legal.adapters.local.usage import summary as usage_summary
 from eli_legal.domain import glossary, how_to, plain
 from eli_legal.domain.enums import MatterStatus
 from eli_legal.domain.profiles import profile_spec
-from eli_legal.gui import theme, zoom
+from eli_legal.gui import icons, theme, zoom
 from eli_legal.gui.closed_cases import ClosedCasesDialog
 from eli_legal.gui.journey import JourneyBar
+from eli_legal.gui.look import Backdrop
 from eli_legal.gui.session import Session
 from eli_legal.gui.tabs.agents_tab import AgentsTab
 from eli_legal.gui.tabs.audit_tab import AuditTab
@@ -138,9 +139,14 @@ class MainWindow(QMainWindow):
         header = QFrame()
         header.setProperty("role", "header")
         line = QHBoxLayout(header)
-        line.setContentsMargins(12, 8, 12, 8)
+        line.setContentsMargins(14, 9, 14, 9)
+        mark = QLabel()
+        mark.setPixmap(icons.brand_mark(28))
+        mark.setToolTip("ELI Legal: one of the ELI applications")
         title = label("ELI Legal", "title")
         middle = Qt.AlignmentFlag.AlignVCenter
+        line.addWidget(mark, 0, middle)
+        line.addSpacing(6)
         line.addWidget(title, 0, middle)
         line.addSpacing(14)
         line.addWidget(label("Case"), 0, middle)
@@ -192,7 +198,9 @@ class MainWindow(QMainWindow):
         self.tabs.currentChanged.connect(lambda _index: self._refresh_page())
         self.nav = self._sidebar()
 
-        central = QWidget()
+        # ELI's ground behind every page (gui/look.py): the pages are see-through
+        central = Backdrop()
+        central.setObjectName("shellBody")
         column = QVBoxLayout(central)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(0)
@@ -286,6 +294,14 @@ class MainWindow(QMainWindow):
         "settings": "SettingsTab",
     }
     _NAV_WIDTH = 270
+    # Each page's icon in the sidebar (gui/icons.py), in its group's colour.
+    _ICON = {
+        "NewCaseTab": "plus", "HelpTab": "info", "HomeTab": "home", "MatterTab": "briefcase",
+        "DocumentsTab": "file", "ChatTab": "message", "WorkflowTab": "layers", "AgentsTab": "cpu",
+        "FindingsTab": "search", "ReviewTab": "eye", "AuditTab": "clock", "GovernanceTab": "shield",
+        "ReleasedTab": "send", "SourcesTab": "book", "FrameworksTab": "scale", "TrainingTab": "target",
+        "SettingsTab": "settings",
+    }  # fmt: skip
 
     @property
     def _NAV(self) -> dict[str, tuple[str, str]]:  # noqa: N802 - read as a table
@@ -304,9 +320,15 @@ class MainWindow(QMainWindow):
         nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         by_class = {type(page).__name__: i for i, page in enumerate(self.pages)}
         for heading, classes in self._SECTIONS:
+            accent = theme.SECTION_ACCENT.get(heading, theme.BRAND_A)
             head = QListWidgetItem(heading)
             head.setFlags(Qt.ItemFlag.NoItemFlags)
-            head.setForeground(Qt.GlobalColor.gray)
+            head.setForeground(QColor(accent))
+            small = QFont(nav.font())
+            small.setPointSizeF(max(6.0, small.pointSizeF() * 0.82))
+            small.setWeight(QFont.Weight.DemiBold)
+            small.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.2)
+            head.setFont(small)
             nav.addItem(head)
             for name in classes:
                 index = by_class[name]
@@ -318,11 +340,18 @@ class MainWindow(QMainWindow):
                 holder = QWidget()
                 holder.setObjectName("navitem")
                 holder.setProperty("accent", name == "NewCaseTab")  # the way in stands out
-                inner = QVBoxLayout(holder)
-                inner.setContentsMargins(8, 3, 8, 4)
-                inner.setSpacing(1)
-                inner.addWidget(label(title, "navname"))
-                inner.addWidget(label(about, "navabout", wrap=True))
+                row = QHBoxLayout(holder)
+                row.setContentsMargins(8, 5, 8, 6)
+                row.setSpacing(10)
+                glyph = QLabel()
+                glyph.setPixmap(icons.pixmap(self._ICON.get(name, "dot"), accent, 18))
+                glyph.setFixedWidth(22)
+                row.addWidget(glyph, 0, Qt.AlignmentFlag.AlignTop)
+                words = QVBoxLayout()
+                words.setSpacing(1)
+                words.addWidget(label(title, "navname"))
+                words.addWidget(label(about, "navabout", wrap=True))
+                row.addLayout(words, 1)
                 nav.setItemWidget(item, holder)
         nav.currentItemChanged.connect(self._nav_chosen)
         self.tabs.currentChanged.connect(self._sync_nav)
@@ -331,6 +360,8 @@ class MainWindow(QMainWindow):
             zoom_control.changed.connect(self._nav_zoomed)
         QTimer.singleShot(0, lambda: self._nav_zoomed(zoom.level()))
         self._size_nav_items(nav)
+        # the page showing from the start is marked too, not only one chosen later
+        QTimer.singleShot(0, lambda: self._sync_nav(self.tabs.currentIndex()))
         return nav
 
     def _size_nav_items(self, nav: QListWidget) -> None:

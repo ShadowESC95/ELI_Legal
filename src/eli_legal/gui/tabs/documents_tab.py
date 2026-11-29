@@ -231,7 +231,8 @@ class DocumentsTab(Tab):
     def _drop_style(self, active: bool) -> None:
         colour = theme.ACCENT if active else theme.BORDER
         self.drop.setStyleSheet(
-            f"QLabel {{ border: 2px dashed {colour}; border-radius: 10px; padding: 10px; "
+            f"QLabel {{ border: 2px dashed {colour}; border-radius: 14px; padding: 14px; "
+            f"background: {theme.alpha(theme.ACCENT, 0.10 if active else 0.03)}; "
             f"color: {theme.ACCENT if active else theme.MUTED}; }}"
         )
 
