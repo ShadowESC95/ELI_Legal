@@ -337,15 +337,16 @@ def _uv_archive(tmp_path, *, windows=False):
     import zipfile
 
     path = tmp_path / ("uv.zip" if windows else "uv.tar.gz")
+    suffix = ".exe" if os.name == "nt" else ""  # the program's name on the system running the test
     if windows:
         with zipfile.ZipFile(path, "w") as z:
             for name in ("uv", "uvx", "uvw"):
-                z.writestr(name, f"{name} program")
+                z.writestr(name + suffix, f"{name} program")
     else:
         with tarfile.open(path, "w:gz") as tar:
             for name in ("uv", "uvx"):
                 data = f"{name} program".encode()
-                info = tarfile.TarInfo(f"uv-x86_64-unknown-linux-gnu/{name}")
+                info = tarfile.TarInfo(f"uv-x86_64-unknown-linux-gnu/{name}{suffix}")
                 info.size, info.mode = len(data), 0o755
                 tar.addfile(info, io.BytesIO(data))
     return path.as_uri(), hashlib.sha256(path.read_bytes()).hexdigest()

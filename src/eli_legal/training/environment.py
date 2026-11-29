@@ -246,7 +246,7 @@ def get_uv(tools: str | Path, *, url: str | None = None, sha256: str | None = No
             f"The uv downloaded is not the file expected; nothing was kept. {instead}"
         )
     name = program.name
-    if windows or url.endswith(".zip"):
+    if zipfile.is_zipfile(io.BytesIO(data)):  # Windows' are zip files, the others tar.gz
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             found = [n for n in z.namelist() if n.rsplit("/", 1)[-1] == name]
             content = z.read(found[0]) if len(found) == 1 else None
