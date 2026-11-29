@@ -4,13 +4,11 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 
 ## New in this version
 
-- **Every copy needs a licence or the trial,** a copy run from a git checkout of the source too: a clone of the repository ran ELI Legal with no licence. Installed copies are unchanged.
-- **Intel Macs: cryptography is the current version,** built with its own OpenSSL inside; the version shipped before had known vulnerabilities (PYSEC-2026-3552, -3553, -3554). Apple-silicon Macs, Windows and Linux already had it.
-- **The licence schedule says what is true about your data at rest (§5.2):** the databases (SQLCipher) and every case file (AES-256-GCM) are encrypted; the keys are on the same machine, so full-disk encryption is still needed.
-- **ELI v3 can be given this installation's working preferences,** the default jurisdiction and the language of the documents it reads, when ELI v3 opens ELI Legal: off unless an administrator switches it on (**Settings → System → ELI v3**, confirmed with a passphrase and recorded). Never anything about a person, matter, client or case (control DG-01.52).
-- **Every package is held at an exact version** (requirements.lock.txt), for every system and Python, so a new upstream release cannot change a build or an install.
-- The licence says what is true about the source: not open source, and published for inspection only; reading it grants no licence.
-- Licensing stays fully offline: a licence covers a number of computers, each with its own key from the seller (**Help → Licence…** shows this computer's activation code). Only an ELI Legal key, or an ELI v3 key sold with ELI Legal included, opens ELI Legal.
+- **A new look, the ELI family's:** ELI's near-black ground with its faint cyan grid behind every page, glass cards, ELI's cyan-to-magenta for the next thing to do, a sidebar with an icon for each page in its group's colour, ELI's mark in the top bar, and the case's stages as soft pills. Every page, every state colour and every control is where it was.
+- **Python 3.14 is tested** on Linux, Windows and macOS, as are the installers from the source on Python 3.12 and 3.14 on every system, an Intel Mac included.
+- **Installing from the source on an Intel Mac works:** cryptography publishes no ready-made build for Intel Macs, so the installer compiles it, with Rust and OpenSSL from Homebrew, as the release build does.
+- **Training works on a machine whose only Python is 3.13 or 3.14** (Ubuntu 26.04, current Homebrew) and that has no uv: ELI Legal fetches uv's own program, pinned and checked by its SHA-256, and uv brings Python 3.12, the newest the training libraries take.
+- The first-administrator example names no one (`eli-legal init --admin admin`).
 
 ## Still to know
 
