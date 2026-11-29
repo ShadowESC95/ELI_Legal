@@ -51,6 +51,20 @@ mkdir -p "$PREFIX" "$BIN" "$DATA"
 echo "Creating a private Python environment in $PREFIX ..."
 "$PY" -m venv "$PREFIX/venv"
 "$PREFIX/venv/bin/python" -m pip install --quiet --upgrade pip
+# cryptography publishes no build for Intel Macs from version 49 (48 has known vulnerabilities), so
+# on one it is compiled here, with OpenSSL linked into it as the release build does: Rust and
+# OpenSSL come from Homebrew.
+if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ]; then
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "On an Intel Mac, cryptography is compiled here, with Rust and OpenSSL from Homebrew:" >&2
+    echo "install Homebrew (https://brew.sh), then run this again." >&2
+    exit 1
+  fi
+  echo "Adding what cryptography is compiled with on an Intel Mac (Homebrew: rust, openssl@3) ..."
+  command -v cargo >/dev/null 2>&1 || brew install rust >/dev/null
+  brew list --versions openssl@3 >/dev/null 2>&1 || brew install openssl@3 >/dev/null
+  export OPENSSL_DIR="$(brew --prefix openssl@3)" OPENSSL_STATIC=1
+fi
 echo "Installing ELI Legal and what it needs ..."
 "$PREFIX/venv/bin/python" -m pip install --quiet -c "$ROOT/requirements.lock.txt" "$ROOT[$EXTRAS,packs]"
 

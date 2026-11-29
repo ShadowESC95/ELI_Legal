@@ -178,7 +178,7 @@ def run(args: argparse.Namespace, services: Services | None = None) -> int:
     if not sv.ctx.store.list_users():
         print(
             "refused: no users exist yet. Create the first administrator, for example:\n"
-            "  eli-legal init --admin jay",
+            "  eli-legal init --admin admin   (any user id you choose)",
             file=sys.stderr,
         )
         return 2

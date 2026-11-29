@@ -49,7 +49,7 @@ on macOS `"/Applications/ELI Legal.app/Contents/MacOS/eli-legal" serve`; with th
 | A team, no certificate yet | `eli-legal serve --lan --self-signed` | the address it prints |
 | Behind your reverse proxy | `eli-legal serve --behind-proxy --trusted-proxy 127.0.0.1 --allowed-host legal.example` | your proxy's address |
 
-At least one user must exist first, for example `eli-legal init --admin jay` (your own user id). The server prints
+At least one user must exist first, for example `eli-legal init --admin admin` (any user id you choose). The server prints
 the data folder it serves, where it is listening, the certificate's fingerprint, whether a second
 factor is required, and when sessions end. Stop it with Ctrl+C. Started this way it keeps running
 when the desktop application closes; to have it start with the machine, run it as a service (an

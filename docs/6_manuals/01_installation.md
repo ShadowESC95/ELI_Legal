@@ -217,7 +217,9 @@ powershell -ExecutionPolicy Bypass -File install.ps1      # Windows
 ```
 
 This makes a private Python environment and launchers. `./install.sh --no-gui` installs the
-command line and server only. `--uninstall` removes it and keeps your data.
+command line and server only. `--uninstall` removes it and keeps your data. On an Intel Mac it
+needs Homebrew (https://brew.sh): cryptography publishes no ready-made build for Intel Macs, so the
+installer compiles it, with Rust and OpenSSL from Homebrew, as the release build does.
 
 ELI Legal needs eli-sdk 1.2.1, which is not published. A licensee installing from source gets
 its wheel with their licence and points pip at its folder first:
