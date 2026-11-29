@@ -15,9 +15,9 @@ from eli_legal.domain.models import Incident, RelianceBlock, Run, utcnow
 from eli_legal.domain.release import ReleasePackage
 from eli_legal.security import authn
 from tests.governance.test_compliance_and_checks import (  # noqa: F401
-    TODAY,
     _reimport,
     _services,
+    _today,
     approved,
 )
 
@@ -27,7 +27,7 @@ OVERRULED = dict(
     treatments=[
         {
             "treatment": "overruled",
-            "effective_date": (TODAY - timedelta(days=1)).isoformat(),
+            "effective_date": (_today() - timedelta(days=1)).isoformat(),
             "by_citation": "[2026] XXSC 1",
         }
     ],
