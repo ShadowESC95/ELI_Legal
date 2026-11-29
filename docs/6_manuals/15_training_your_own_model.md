@@ -304,7 +304,7 @@ peft, accelerate, safetensors and sentencepiece, in place of the environment of 
 
 | What you see | What to do |
 |---|---|
-| "No Python 3.10, 3.11 or 3.12 was found" | Install uv (docs.astral.sh/uv) or Python 3.12, then check again |
+| "Get uv, which brings Python 3.12" fails | The machine has no Python 3.10 to 3.12 (Ubuntu 26.04 and current Homebrew have only newer ones), so the plan fetches uv, which fetches Python 3.12: both need the internet once. Offline, install uv (docs.astral.sh/uv) or Python 3.12, then check again |
 | "missing: sentencepiece" (or another package) | Set the components up again (step 2) |
 | "the converter failed" | Read the run's log (step 6): an architecture llama.cpp does not convert, or a missing package |
 | The run stops with "out of memory" | Use the light recipe, 4-bit (NVIDIA), a smaller base, or close what else uses the card |

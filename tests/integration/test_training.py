@@ -331,6 +331,86 @@ def _hw(vendor, name="card", integrated=False):
     )
 
 
+def _uv_archive(tmp_path, *, windows=False):
+    """An archive laid out as uv's releases are, its file:// address and its SHA-256."""
+    import hashlib
+    import zipfile
+
+    path = tmp_path / ("uv.zip" if windows else "uv.tar.gz")
+    if windows:
+        with zipfile.ZipFile(path, "w") as z:
+            for name in ("uv", "uvx", "uvw"):
+                z.writestr(name, f"{name} program")
+    else:
+        with tarfile.open(path, "w:gz") as tar:
+            for name in ("uv", "uvx"):
+                data = f"{name} program".encode()
+                info = tarfile.TarInfo(f"uv-x86_64-unknown-linux-gnu/{name}")
+                info.size, info.mode = len(data), 0o755
+                tar.addfile(info, io.BytesIO(data))
+    return path.as_uri(), hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_a_machine_without_a_python_to_train_with_gets_uv_first(monkeypatch, tmp_path):
+    """Ubuntu 26.04 and current Homebrew have only Python 3.13 or 3.14, and the training libraries
+    need 3.10 to 3.12: the plan stopped there, unless uv was installed. Now uv itself is fetched
+    first, by ELI Legal (the packaged application has no pip), and uv brings Python 3.12."""
+    monkeypatch.setattr(environment.shutil, "which", lambda name: None)
+    monkeypatch.setattr(environment, "find_pythons", lambda: [])
+    plan = environment.plan(tmp_path, _hw(""))
+    assert not plan.problems, plan.problems
+    first, made = plan.steps[0], plan.steps[1]
+    tools = environment.folder(tmp_path).parent / "env-tools"
+    assert first.argv[-3:] == ["training", "get-uv", str(tools)]
+    assert made.argv[:2] == [str(environment.uv_program(tools)), "venv"] and "3.12" in made.argv
+    assert any("PyTorch" in s.label for s in plan.steps)
+
+
+@pytest.mark.parametrize("windows", [False, True])
+def test_uv_is_fetched_checked_and_only_its_program_kept(tmp_path, windows):
+    url, digest = _uv_archive(tmp_path, windows=windows)
+    tools = tmp_path / "tools"
+    program = environment.get_uv(tools, url=url, sha256=digest)
+    assert program == environment.uv_program(tools) and program.read_text() == "uv program"
+    assert [p.name for p in tools.iterdir()] == [program.name]  # not uvx, nothing half-written
+    assert environment.get_uv(tools, url="file:///nowhere", sha256="0" * 64) == program  # once
+
+
+def test_a_uv_download_that_is_not_the_pinned_file_is_refused(tmp_path):
+    url, _digest = _uv_archive(tmp_path)
+    with pytest.raises(RuntimeError, match="not the file expected"):
+        environment.get_uv(tmp_path / "tools", url=url, sha256="0" * 64)
+    assert not (tmp_path / "tools").exists()
+
+
+def test_the_pinned_uv_covers_every_desktop_eli_legal_runs_on():
+    import platform
+    import re
+
+    assert set(environment._UV_SHA256) == {
+        f"{arch}-{system}"
+        for arch in ("x86_64", "aarch64")
+        for system in ("unknown-linux-gnu", "apple-darwin", "pc-windows-msvc")
+    }
+    assert all(re.fullmatch(r"[0-9a-f]{64}", d) for d in environment._UV_SHA256.values())
+    if platform.machine().lower() in ("x86_64", "amd64", "aarch64", "arm64"):
+        assert environment.uv_triple() in environment._UV_SHA256
+
+
+def test_the_command_line_fetches_uv_for_the_plan(monkeypatch, tmp_path, capsys):
+    from eli_legal import cli
+
+    monkeypatch.setattr(environment, "get_uv", lambda folder: tmp_path / "uv")
+    assert cli.main(["training", "get-uv", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.strip() == str(tmp_path / "uv")
+
+    def refused(folder):
+        raise RuntimeError("uv could not be downloaded")
+
+    monkeypatch.setattr(environment, "get_uv", refused)
+    assert cli.main(["training", "get-uv", str(tmp_path)]) == 1
+
+
 def test_the_environment_suits_the_accelerator(monkeypatch, tmp_path):
     monkeypatch.setattr(environment, "_cuda_version", lambda: (13, 0))
     cuda = environment.accelerator(_hw("nvidia", "RTX 2060 SUPER"))

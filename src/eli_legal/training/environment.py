@@ -49,6 +49,21 @@ PACKAGES = [
     "huggingface_hub>=0.30,<1",
 ]
 TORCH = "torch>=2.6"
+# uv makes the environment and fetches Python 3.12 itself when this machine has no 3.10 to 3.12 (a
+# system with only 3.13 or 3.14, as Ubuntu 26.04 and current Homebrew have). When uv is not
+# installed either, its own program (MIT/Apache-2.0) is fetched into the environment's folder:
+# this release, each archive checked by the SHA-256 the release publishes. ELI Legal fetches it
+# itself (`eli-legal training get-uv`), so the packaged application, which has no pip, can too.
+UV_RELEASE = "0.13.8"
+_UV_URL = "https://github.com/astral-sh/uv/releases/download/{release}/uv-{triple}.{ext}"
+_UV_SHA256 = {
+    "x86_64-unknown-linux-gnu": "5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91",
+    "aarch64-unknown-linux-gnu": "74f2f5c6024d397481db228db8fc25eed420db192243f88438c118e7e013e585",
+    "x86_64-apple-darwin": "a04c2ffeac28b2003a2c13caf538ab425fcd7def3e4a41571f4a8fb370a66af3",
+    "aarch64-apple-darwin": "6b71028a6b904f2ae3340ef52e595512de807d06c0a20eaef2f692581b246558",
+    "x86_64-pc-windows-msvc": "529e78a9cec6cd7e3e014f7ecd8bda0c113969d4ed0f2efeedb85c30943325b8",
+    "aarch64-pc-windows-msvc": "59e6d919bed1f72035e622a7c930058f08a8931c4c78ceaf9f56e7fb74dd2c48",
+}
 BITSANDBYTES = "bitsandbytes>=0.45"
 # The llama-cpp-python release whose source holds the converter, when ELI Legal's own cannot be
 # read (it is the one ELI Legal ships with).
@@ -182,6 +197,76 @@ def folder(data_dir: str | Path) -> Path:
     return Path(data_dir) / "training" / "env"
 
 
+def uv_triple() -> str | None:
+    """This system as uv names its programs, or None when it publishes none for it."""
+    arch = {"x86_64": "x86_64", "amd64": "x86_64", "aarch64": "aarch64", "arm64": "aarch64"}.get(
+        platform.machine().lower()
+    )
+    if not arch:
+        return None
+    if sys.platform.startswith("linux"):
+        return f"{arch}-unknown-linux-gnu" if platform.libc_ver()[0] in ("glibc", "") else None
+    if sys.platform == "darwin":
+        return f"{arch}-apple-darwin"
+    return f"{arch}-pc-windows-msvc" if os.name == "nt" else None
+
+
+def uv_program(tools: Path) -> Path:
+    return tools / ("uv.exe" if os.name == "nt" else "uv")
+
+
+def get_uv(tools: str | Path, *, url: str | None = None, sha256: str | None = None) -> Path:
+    """uv's program for this system in `tools`, downloaded once and checked against the pinned
+    SHA-256; only the program itself is taken from the archive. `url` and `sha256` stand in for
+    the pinned ones (tests). Raises RuntimeError, saying what to do instead."""
+    import hashlib
+    import io
+    import urllib.request
+    import zipfile
+
+    tools = Path(tools)
+    program = uv_program(tools)
+    if program.is_file():
+        return program
+    triple = uv_triple()
+    instead = "Install uv (docs.astral.sh/uv) or Python 3.12, then check again."
+    if not url and triple not in _UV_SHA256:
+        raise RuntimeError(f"uv publishes no program for this system. {instead}")
+    windows = os.name == "nt"
+    url = url or _UV_URL.format(
+        release=UV_RELEASE, triple=triple, ext="zip" if windows else "tar.gz"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            data = r.read()
+    except Exception as exc:
+        raise RuntimeError(f"uv could not be downloaded ({exc}). {instead}") from None
+    if hashlib.sha256(data).hexdigest() != (sha256 or _UV_SHA256.get(triple or "", "")):
+        raise RuntimeError(
+            f"The uv downloaded is not the file expected; nothing was kept. {instead}"
+        )
+    name = program.name
+    if windows or url.endswith(".zip"):
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            found = [n for n in z.namelist() if n.rsplit("/", 1)[-1] == name]
+            content = z.read(found[0]) if len(found) == 1 else None
+    else:
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+            members = [
+                m for m in tar.getmembers() if m.isfile() and m.name.rsplit("/", 1)[-1] == name
+            ]
+            handle = tar.extractfile(members[0]) if len(members) == 1 else None
+            content = handle.read() if handle else None
+    if not content:
+        raise RuntimeError(f"The uv archive holds no single {name}. {instead}")
+    tools.mkdir(parents=True, exist_ok=True)
+    part = program.with_name(program.name + ".part")
+    part.write_bytes(content)
+    part.chmod(0o755)
+    os.replace(part, program)
+    return program
+
+
 def python_of(env: Path) -> Path:
     return env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
@@ -237,25 +322,33 @@ def plan(data_dir: str | Path, hw: Hardware, *, four_bit: bool = True) -> Plan:
         )
         return out
     py = str(python_of(env))
-    uv = shutil.which("uv")
+    found = shutil.which("uv")
+    pythons = [] if found else find_pythons()
+    uv: list[str] = [found] if found else []
+    if not found and not pythons:
+        # No Python the training libraries run on, and no uv: uv is fetched into this
+        # environment's folder, and it fetches Python 3.12.
+        from eli_legal.adapters.inference.gpu_runtime import _own_command
+
+        tools = env.parent / (env.name + "-tools")
+        out.steps.append(
+            Step(
+                "Get uv, which brings Python 3.12",
+                [*_own_command(), "training", "get-uv", str(tools)],
+                "this machine has no Python 3.10, 3.11 or 3.12, which the training libraries need",
+            )
+        )
+        uv = [str(uv_program(tools))]
     if uv:
         out.steps.append(
             Step(
                 "Create the Python 3.12 environment",
-                [uv, "venv", "--seed", "--python", PYTHON, str(env)],
+                [*uv, "venv", "--seed", "--python", PYTHON, str(env)],
                 "uv fetches Python 3.12 itself if this machine does not have it",
             )
         )
-        install = [uv, "pip", "install", "--python", py]
+        install = [*uv, "pip", "install", "--python", py]
     else:
-        pythons = find_pythons()
-        if not pythons:
-            out.problems.append(
-                "No Python 3.10, 3.11 or 3.12 was found on this machine. Install "
-                "Python 3.12 (python.org, or your system's packages), or uv "
-                "(docs.astral.sh/uv), and check again."
-            )
-            return out
         exe, version = pythons[0]
         create = (
             [exe, "-3.12", "-m", "venv", str(env)]

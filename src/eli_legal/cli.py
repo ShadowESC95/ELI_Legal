@@ -1203,6 +1203,15 @@ def cmd_training(args: argparse.Namespace) -> int:
             )
         )
 
+    if args.training_cmd == "get-uv":  # the training plan's first step where nothing hosts it yet
+        from eli_legal.training import environment
+
+        try:
+            print(environment.get_uv(args.folder))
+        except RuntimeError as why:
+            print(why, file=sys.stderr)
+            return 1
+        return 0
     sv = _services(args)
     t = sv.training
     c = args.training_cmd
@@ -2118,6 +2127,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("training", cmd_training, "train the organisation's own model, step by step")
     s = p.add_subparsers(dest="training_cmd", required=True)
     s.add_parser("status", help="the policy, the examples and the models")
+    a = s.add_parser(
+        "get-uv",
+        help="fetch uv into FOLDER (the plan's step on a machine with no Python 3.10-3.12)",
+    )
+    a.add_argument("folder")
     a = s.add_parser("policy", help="the compliance officer's training policy")
     a.add_argument("--off", action="store_true", help="switch training off")
     a.add_argument("--mode", choices=["human", "autonomous"], default="human")
