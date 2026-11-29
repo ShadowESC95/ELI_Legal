@@ -21,7 +21,12 @@ from eli_legal.domain.policy import RuntimePolicy
 from eli_legal.workflows.case_preparation import warning_id
 
 A, S, G = "arb.keane", "sec.byrne", "gov.hale"
-TODAY = utcnow().date()
+
+
+def _today():
+    """Today, asked when a test needs it: a _today() made when this file loaded was a day behind the
+    program's for a run that crossed midnight (UTC), as the release run of 0.8.23 did."""
+    return utcnow().date()
 
 
 def _retention(sv, today):
@@ -35,9 +40,9 @@ def test_a_matter_keeps_its_content_for_its_own_period_then_it_is_deleted(demo):
     sv.compliance.set_retention(actor_id=G, audit_days=400, closed_matter_days=3650)
     sv.matters.update(mid, actor_id=A, retention_days=30)
     sv.matters.close(mid, actor_id=A, purge_content=False, reason="Award issued; file closed.")
-    _retention(sv, TODAY)
+    _retention(sv, _today())
     assert sv.ctx.store.chunks_for(mid), "kept for its own 30 days"
-    result = _retention(sv, TODAY + timedelta(days=31))
+    result = _retention(sv, _today() + timedelta(days=31))
     assert not sv.ctx.store.chunks_for(mid), "deleted when its own period ended"
     assert any("30-day retention (this matter's)" in line for line in result.acted)
     purged = [e for e in sv.ctx.audit.events(matter_id=mid) if e["event_type"] == "retention_purge"]
@@ -53,7 +58,7 @@ def test_a_matter_can_return_to_the_organisations_period(demo):
     assert sv.matters.get(mid, A).retention_days is None
     sv.compliance.set_retention(actor_id=G, audit_days=400, closed_matter_days=3650)
     sv.matters.close(mid, actor_id=A, purge_content=False, reason="Award issued; file closed.")
-    _retention(sv, TODAY + timedelta(days=11))
+    _retention(sv, _today() + timedelta(days=11))
     assert sv.ctx.store.chunks_for(mid), "the organisation's ten years apply, not ten days"
 
 
@@ -64,14 +69,14 @@ def test_an_open_matter_idle_longer_than_the_organisation_allows_is_reported(dem
     )
     assert "an open matter idle for 30 days is reported" in record.summary
     assert sv.compliance.retention().inactive_matter_days == 30
-    now = _retention(sv, TODAY)
+    now = _retention(sv, _today())
     assert now.state == "ok" and not now.items
-    later = _retention(sv, TODAY + timedelta(days=45))
+    later = _retention(sv, _today() + timedelta(days=45))
     assert later.state == "attention"
     assert [i.matter_id for i in later.items] == [mid]
     assert "no recorded activity" in later.items[0].text
     sv.compliance.set_retention(actor_id=G, audit_days=400, closed_matter_days=365)
-    assert _retention(sv, TODAY + timedelta(days=45)).state == "ok", "0 days: not reported"
+    assert _retention(sv, _today() + timedelta(days=45)).state == "ok", "0 days: not reported"
 
 
 def test_the_person_who_ran_the_work_does_not_review_it_unless_the_policy_allows(demo, monkeypatch):

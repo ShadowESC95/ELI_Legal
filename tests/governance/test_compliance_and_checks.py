@@ -27,7 +27,12 @@ from eli_legal.governance.registers import check_registers, load_register
 from eli_legal.security import access, authn
 
 A, S, G = "arb.keane", "sec.byrne", "gov.hale"
-TODAY = utcnow().date()
+
+
+def _today():
+    """Today, asked when a test needs it: a _today() made when this file loaded was a day behind the
+    program's for a run that crossed midnight (UTC), as the release run of 0.8.23 did."""
+    return utcnow().date()
 
 
 def _states(sv, today=None):
@@ -60,7 +65,7 @@ def test_recording_compliance_needs_the_right_and_the_passphrase_again(demo):
     with pytest.raises(InvalidInput, match="confirm the statement"):
         sv.compliance.record("OA-04", actor_id=G)
     record = sv.compliance.record("OA-04", actor_id=G, confirmed=True, notes="Quarterly review.")
-    assert record.review_by == TODAY + timedelta(days=90)
+    assert record.review_by == _today() + timedelta(days=90)
     event = [
         e for e in sv.ctx.audit.events(matter_id="-") if e["event_type"] == "compliance_recorded"
     ][-1]
@@ -89,7 +94,7 @@ def test_a_form_is_the_template_itself_and_must_be_answered_in_full(demo):
 def test_a_record_falls_due_for_review_and_a_duty_can_be_recorded_as_not_applying(demo):
     sv, _mid = demo
     sv.compliance.record("OA-04", actor_id=G, confirmed=True)
-    assert _states(sv, TODAY + timedelta(days=91))["AIA-09"].state == "review_due"
+    assert _states(sv, _today() + timedelta(days=91))["AIA-09"].state == "review_due"
     with pytest.raises(InvalidInput, match="why it does not apply"):
         sv.compliance.record("OA-19", actor_id=G, not_applicable=True, notes="n/a")
     sv.compliance.record(
@@ -108,14 +113,14 @@ def test_training_is_recorded_per_person_and_reviewers_without_it_are_reported(d
     assert any("named reviewer with no current training record" in i.text for i in people.items)
     with pytest.raises(InvalidInput, match="future"):
         sv.compliance.record_training(
-            actor_id=G, user_id=A, course="AI literacy", completed_on=TODAY + timedelta(days=1)
+            actor_id=G, user_id=A, course="AI literacy", completed_on=_today() + timedelta(days=1)
         )
     record = sv.compliance.record_training(
-        actor_id=G, user_id=A, course="AI literacy and instructions for use", completed_on=TODAY
+        actor_id=G, user_id=A, course="AI literacy and instructions for use", completed_on=_today()
     )
-    assert record.expires_on == TODAY.replace(year=TODAY.year + 1)
+    assert record.expires_on == _today().replace(year=_today().year + 1)
     assert A not in sv.compliance.untrained()
-    assert A in sv.compliance.untrained(TODAY.replace(year=TODAY.year + 2))
+    assert A in sv.compliance.untrained(_today().replace(year=_today().year + 2))
 
 
 def test_the_evaluation_measures_planted_defects_against_declared_thresholds(demo):
@@ -207,7 +212,7 @@ def test_an_authority_overruled_after_approval_opens_an_incident_once(approved):
         treatments=[
             {
                 "treatment": "overruled",
-                "effective_date": (TODAY - timedelta(days=1)).isoformat(),
+                "effective_date": (_today() - timedelta(days=1)).isoformat(),
                 "by_citation": "[2026] XXSC 1",
             }
         ],
@@ -269,21 +274,21 @@ def test_results_never_show_a_matter_to_someone_not_on_it(approved):
 
 def test_law_packages_fall_due_for_checking_and_a_named_person_confirms_them(demo):
     sv, _mid = demo
-    later = TODAY + timedelta(days=400)
+    later = _today() + timedelta(days=400)
     laws = {r.check_id: r for r in sv.checks.run(today=later).results}["law_packages"]
     assert laws.state == "attention"
     assert any("more than 180 days ago" in i.text for i in laws.items)
     assert any("2027-12-02" in i.text for i in laws.items), "the calendar date has passed since"
     with pytest.raises(PolicyDenied):
         sv.checks.confirm_law_current(
-            "eu-ai-act-high-risk", actor_id=A, checked_on=TODAY, note="x" * 20
+            "eu-ai-act-high-risk", actor_id=A, checked_on=_today(), note="x" * 20
         )
     for pack_id in sv.matters.get(_mid, A).framework_ids:
         sv.checks.confirm_law_current(
-            pack_id, actor_id=G, checked_on=TODAY, note="Checked against the consolidated text."
+            pack_id, actor_id=G, checked_on=_today(), note="Checked against the consolidated text."
         )
-    assert sv.checks.law_checked_on("gdpr") == (TODAY, G)
-    soon = {r.check_id: r for r in sv.checks.run(today=TODAY + timedelta(days=30)).results}
+    assert sv.checks.law_checked_on("gdpr") == (_today(), G)
+    soon = {r.check_id: r for r in sv.checks.run(today=_today() + timedelta(days=30)).results}
     assert soon["law_packages"].state == "ok"
 
 
@@ -314,7 +319,7 @@ def test_a_serious_incident_carries_its_reporting_deadline_until_a_person_decide
     assert reporting_deadline(incident) == incident.created_at + timedelta(days=15)
     waiting = {r.check_id: r for r in sv.checks.run().results}["open_work"]
     assert any("must be reported" in i.text and "due by" in i.text for i in waiting.items)
-    late = {r.check_id: r for r in sv.checks.run(today=TODAY).results}
+    late = {r.check_id: r for r in sv.checks.run(today=_today()).results}
     decided = sv.incidents.decide_reporting(
         mid,
         incident.incident_id,
