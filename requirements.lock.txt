@@ -132,7 +132,7 @@ pyinstaller==6.22.3
     # via eli-legal (pyproject.toml)
 pyinstaller-hooks-contrib==2026.10
     # via pyinstaller
-pypdf==6.21.4
+pypdf==7.4.2
     # via eli-legal (pyproject.toml)
 pyside6==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
     # via
