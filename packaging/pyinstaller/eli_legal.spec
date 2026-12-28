@@ -7,6 +7,8 @@
 #
 # One folder, not one file: the Qt libraries stay as separate files that can be replaced, which
 # is what their licence (LGPL-3.0) asks of anyone who distributes them. See THIRD_PARTY_NOTICES.md.
+import os
+import platform
 import sys
 from pathlib import Path
 
@@ -106,5 +108,9 @@ bundle = COLLECT(cli, gui, a.binaries, a.datas, name="eli-legal", upx=False, str
 if sys.platform == "darwin":
     app = BUNDLE(
         bundle, name="ELI Legal.app", icon=ICON, bundle_identifier="legal.eli.desktop",
-        info_plist={"CFBundleExecutable": "eli-legal-gui", "NSHighResolutionCapable": True, "LSApplicationCategoryType": "public.app-category.business"},
+        info_plist={
+            "CFBundleExecutable": "eli-legal-gui", "NSHighResolutionCapable": True, "LSApplicationCategoryType": "public.app-category.business",
+            # the oldest macOS it was built for: an older Mac says so instead of opening an app that fails
+            "LSMinimumSystemVersion": os.environ.get("MACOSX_DEPLOYMENT_TARGET") or ".".join(platform.mac_ver()[0].split(".")[:2]),
+        },
     )

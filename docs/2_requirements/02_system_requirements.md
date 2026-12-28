@@ -6,7 +6,7 @@
 |---|---|---|
 | Linux x86-64 (developed and tested on a current Ubuntu) | Built and tested | Tested |
 | Windows 10 / 11, x64 | Built by the release workflow, which installs, starts and uninstalls it; **not yet used by a person** | The test suite passes; not otherwise tried |
-| macOS, Intel and Apple silicon | Built by the release workflow, which runs the synthetic dispute with it; **not yet used by a person** | The test suite passes; not otherwise tried |
+| macOS 13.5 or newer on Intel, 14 or newer on Apple silicon | Built by the release workflow, which runs the synthetic dispute with it; **not yet used by a person** | The test suite passes; not otherwise tried |
 
 A packaged Linux build runs on the system it was built on and newer ones, not older. Release
 builds are made on Ubuntu 22.04 so that they run there and on anything later.

@@ -11,8 +11,8 @@ All files are on the [latest release](https://github.com/ShadowESC95/ELI_Legal/r
 | Your system | File | Built and tested |
 |---|---|---|
 | Windows 10 or 11 (64-bit) | `ELI_Legal-0.8.24-windows-x64-setup.exe` | By the release workflow (install, start, uninstall); the tests run on Windows for every release |
-| macOS, Apple silicon | `ELI_Legal-0.8.24-macos-arm64.dmg` | By the release workflow; the tests run on macOS for every release |
-| macOS, Intel | `ELI_Legal-0.8.24-macos-x86_64.dmg` | As above |
+| macOS 14 or newer, Apple silicon (M1 and later) | `ELI_Legal-0.8.24-macos-arm64.dmg` | By the release workflow; the tests run on macOS for every release |
+| macOS 13.5 or newer, Intel | `ELI_Legal-0.8.24-macos-x86_64.dmg` | As above |
 | Ubuntu, Debian | `eli-legal_0.8.24_amd64.deb` | Built and tested |
 | Any Linux (x86-64), nothing installed | `ELI_Legal-0.8.24-linux-x86_64.AppImage`: one file, run it | Built and tested |
 | Any Linux (x86-64), installed for you | `ELI_Legal-0.8.24-linux-x86_64.run` | Built and tested |
@@ -61,8 +61,9 @@ Remove it from Settings → Apps → Installed apps. Your data is kept.
 
 1. Open the `.dmg` (Apple silicon: `macos-arm64`; Intel: `macos-x86_64`) and drag **ELI Legal** to
    Applications.
-2. The first time, right-click ELI Legal in Applications and choose **Open**, then **Open** again:
-   Gatekeeper warns because the build is unsigned. If it still refuses, in Terminal:
+2. The first time, Gatekeeper warns because the build is unsigned. Open ELI Legal from Applications,
+   click **Done**, then System Settings → Privacy & Security → **Open Anyway** (on macOS 14 and
+   earlier, right-click it and choose **Open** does the same). If it still refuses, in Terminal:
    `xattr -dr com.apple.quarantine "/Applications/ELI Legal.app"`.
 3. It asks for the licence key and then for the first administrator.
 

@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Linux | `packaging/linux/build.sh` | `ELI_Legal-<v>-linux-<arch>.AppImage`, `.run` (installer), `eli-legal_<v>_<arch>.deb`, `.tar.gz` | Yes, by the release workflow (built on Ubuntu 22.04: runs on Ubuntu, Debian, Fedora, Arch and others with glibc 2.35 or newer) |
 | Windows | `packaging\windows\build.ps1` | `ELI_Legal-<v>-windows-x64-setup.exe` (Inno Setup) | By the release workflow: silent install, start, uninstall. Not used by a person |
-| macOS | `packaging/macos/build.sh` | `ELI_Legal-<v>-macos-<arch>.dmg` | By the release workflow: the program runs the synthetic dispute. Not used by a person |
+| macOS | `packaging/macos/build.sh` | `ELI_Legal-<v>-macos-<arch>.dmg` | By the release workflow: every file inside is read for the processor and the macOS it needs, and the finished download is opened on an Intel Mac and an Apple silicon one, where the program runs the synthetic dispute. Not used by a person |
 | Any, from source | `./install.sh` or `install.ps1` | a private Python environment and launchers | Both, by the tests on every change: Linux, macOS and Windows, installed, started and removed |
 
 `.github/workflows/release.yml` builds and tests all of them. Run by hand it publishes nothing;

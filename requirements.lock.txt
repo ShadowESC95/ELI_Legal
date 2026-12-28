@@ -134,28 +134,37 @@ pyinstaller-hooks-contrib==2026.10
     # via pyinstaller
 pypdf==6.21.4
     # via eli-legal (pyproject.toml)
-pyside6==6.11.3 ; python_full_version < '3.12'
-    # via eli-legal (pyproject.toml)
-pyside6==6.12.0 ; python_full_version >= '3.12'
-    # via eli-legal (pyproject.toml)
-pyside6-addons==6.11.3 ; python_full_version < '3.12'
-    # via pyside6
-pyside6-addons==6.12.0 ; python_full_version >= '3.12'
+pyside6==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   eli-legal (pyproject.toml)
+pyside6==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   eli-legal (pyproject.toml)
+pyside6-addons==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   pyside6
+pyside6-addons==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   pyside6
     #   pyside6-webengine
-pyside6-essentials==6.11.3 ; python_full_version < '3.12'
+pyside6-essentials==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   pyside6
     #   pyside6-addons
-pyside6-essentials==6.12.0 ; python_full_version >= '3.12'
+pyside6-essentials==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   pyside6
     #   pyside6-addons
     #   pyside6-pdf
-pyside6-pdf==6.12.0.140 ; python_full_version >= '3.12'
+pyside6-pdf==6.12.0.140 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
     # via pyside6
-pyside6-webengine==6.12.0.140 ; python_full_version >= '3.12'
+pyside6-webengine==6.12.0.140 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
     # via pyside6
 pytest==8.4.2
     # via
@@ -171,13 +180,16 @@ ruff==0.17.6
     # via eli-legal (pyproject.toml)
 setuptools==84.2.1
     # via pyinstaller
-shiboken6==6.11.3 ; python_full_version < '3.12'
+shiboken6==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   pyside6
     #   pyside6-addons
     #   pyside6-essentials
-shiboken6==6.12.0 ; python_full_version >= '3.12'
-    # via pyside6-essentials
+shiboken6==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   pyside6-essentials
 sqlcipher3-wheels==0.5.7
     # via eli-legal (pyproject.toml)
 starlette==1.7.0 ; python_full_version < '3.11'

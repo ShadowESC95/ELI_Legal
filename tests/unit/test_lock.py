@@ -51,3 +51,18 @@ def test_every_install_in_the_builds_and_installers_keeps_to_the_lock():
                 if "--upgrade pip" in line or "cyclonedx" in line or "pip-audit" in line:
                     continue  # pip itself, and the audit's own tools in their own environment
                 assert "requirements.lock.txt" in line, f"{name}: {line.strip()}"
+
+
+def test_a_mac_app_is_published_only_for_the_macs_that_open_it():
+    """The engine in the released apps was built for macOS 15 only, and the apps named no oldest macOS: on an
+    older Mac they opened and failed inside."""
+    text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    jobs = dict(re.findall(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", text, re.M | re.S))
+    assert "x86_64-apple-darwin" in jobs["macos"] and "aarch64-apple-darwin" in jobs["macos"]
+    assert "MACOSX_DEPLOYMENT_TARGET: ${{ matrix.oldest }}" in jobs["macos"]
+    assert "runner: [macos-15-intel, macos-15]" in jobs["open-macos"]
+    assert "open_check.sh" in jobs["open-macos"]
+    assert "needs.open-macos.result != 'success'" in jobs["release"]
+    assert "app_check.py" in (ROOT / "packaging/macos/build.sh").read_text(encoding="utf-8")
+    spec = (ROOT / "packaging/pyinstaller/eli_legal.spec").read_text(encoding="utf-8")
+    assert '"LSMinimumSystemVersion": os.environ.get("MACOSX_DEPLOYMENT_TARGET")' in spec

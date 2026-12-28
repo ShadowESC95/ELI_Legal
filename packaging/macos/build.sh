@@ -3,7 +3,8 @@
 #
 #   packaging/macos/build.sh
 #
-# Run on the oldest macOS you intend to support, once per architecture (Apple silicon, Intel).
+# Run once per architecture (Apple silicon, Intel), with the MACOSX_DEPLOYMENT_TARGET the packages were
+# installed for: the oldest macOS the app is for (without it, this Mac's own).
 # An unsigned application is blocked by Gatekeeper. To sign and notarise, set:
 #   ELI_LEGAL_CODESIGN_IDENTITY   "Developer ID Application: Your Name (TEAMID)"
 #   ELI_LEGAL_NOTARY_PROFILE      a keychain profile created with `xcrun notarytool store-credentials`
@@ -21,6 +22,7 @@ DMG="$OUT/ELI_Legal-$VERSION-macos-$ARCH.dmg"
 "$PY" -m PyInstaller packaging/pyinstaller/eli_legal.spec --noconfirm --distpath build/dist --workpath build/work --log-level WARN
 APP="build/dist/ELI Legal.app"
 [ -d "$APP" ] || { echo "PyInstaller did not produce $APP" >&2; exit 1; }
+"$PY" packaging/macos/app_check.py "$APP" --arch "$ARCH" --macos "${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion | cut -d. -f1,2)}"
 "$APP/Contents/MacOS/eli-legal" --help >/dev/null
 
 if [ -n "${ELI_LEGAL_CODESIGN_IDENTITY:-}" ]; then

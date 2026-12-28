@@ -39,7 +39,11 @@ HEADER = """\
 """
 _NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 # Held below what the newest would be, each with its reason.
-HOLD: tuple[str, ...] = ()
+# Qt for Python 6.12 needs macOS 14, which no Intel Mac from before 2018 gets; 6.11 runs on macOS 13.
+HOLD: tuple[str, ...] = tuple(
+    f"{name}==6.11.3; sys_platform == 'darwin' and platform_machine == 'x86_64'"
+    for name in ("pyside6", "pyside6-addons", "pyside6-essentials", "shiboken6")
+)
 # llama.cpp for Python at the version the graphics packs are built at (packaging/gpu_packs.json):
 # two versions' libraries in one process crash.
 PACKS = json.loads((ROOT / "packaging" / "gpu_packs.json").read_text(encoding="utf-8"))[

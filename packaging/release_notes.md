@@ -26,14 +26,14 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 | Linux, installed for your user | `ELI_Legal-…-linux-x86_64.run`: `sh <file>` (and `--uninstall` to remove) |
 | Debian, Ubuntu | `eli-legal_…_amd64.deb`: `sudo apt install ./<file>` |
 | Windows 10 or 11, 64-bit | `ELI_Legal-…-windows-x64-setup.exe` |
-| macOS, Apple silicon | `ELI_Legal-…-macos-arm64.dmg` |
-| macOS, Intel | `ELI_Legal-…-macos-x86_64.dmg` |
+| macOS 14 or newer, Apple silicon (M1 and later) | `ELI_Legal-…-macos-arm64.dmg` |
+| macOS 13.5 or newer, Intel | `ELI_Legal-…-macos-x86_64.dmg` |
 
 Every one of them includes the desktop application, the server with its browser application (`eli-legal serve`), and the command line. Your matters, the audit ledger and its key are kept in your user data folder, apart from the program; removing the program never removes them.
 
 ## Before you run it
 
-- **These builds are not signed.** Windows SmartScreen and macOS Gatekeeper will warn. Check your download against `SHA256SUMS` first: `sha256sum -c SHA256SUMS --ignore-missing`.
+- **These builds are not signed.** Windows SmartScreen and macOS Gatekeeper will warn. On a Mac: open it, click **Done**, then System Settings → Privacy & Security → **Open Anyway**, once. Check your download against `SHA256SUMS` first: `sha256sum -c SHA256SUMS --ignore-missing`.
 - **An installed copy needs a licence key:** one for ELI Legal, or an ELI v3 key that includes it. The terms are in `LICENSE`, shipped with every build.
 - The Linux builds are made on Ubuntu 22.04 and run there and on anything newer. The graphics card is used on Ubuntu 24.04, Debian 13, Fedora 39 or newer (C library 2.38), which the graphics packs need; on an older system a model runs on the processor.
 

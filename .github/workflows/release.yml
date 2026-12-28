@@ -165,8 +165,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, macos-15]  # Intel, Apple silicon (GitHub retired macos-14 in November 2026)
+        include:
+          # GitHub's oldest images of each kind; macos-15-intel is its last for Intel (until autumn 2027).
+          - {runner: macos-15-intel, platform: x86_64-apple-darwin, oldest: "13.5"}  # Intel
+          - {runner: macos-15, platform: aarch64-apple-darwin, oldest: "14.0"}  # Apple silicon
     runs-on: ${{ matrix.runner }}
+    env:
+      # The oldest macOS the app is for: what is compiled here is built for it (llama.cpp was built for the
+      # runner's macOS 15 only), uv takes no package made for a newer one, the app names it to an older
+      # Mac, and packaging/macos/app_check.py holds every file in the app to it.
+      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.oldest }}
+      UV_SYSTEM_PYTHON: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -192,7 +201,10 @@ jobs:
           lib=$(python -c "import cryptography.hazmat.bindings._rust as r; print(r.__file__)")
           if otool -L "$lib" | grep -E 'libssl|libcrypto'; then echo "::error::cryptography links a shared OpenSSL"; exit 1; fi
           python -c "from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey as K; k = K.generate(); k.public_key().verify(k.sign(b'x'), b'x'); print('cryptography signs and verifies')"
-      - run: python -m pip install -c requirements.lock.txt -e ".[all,build]" --only-binary cryptography
+      # uv, not pip: pip takes the packages made for the runner's own macOS
+      - run: |
+          python -m pip install -c requirements.lock.txt "uv==0.13.5"
+          UV_FIND_LINKS="${PIP_FIND_LINKS:-}" uv pip install --python-platform ${{ matrix.platform }} -c requirements.lock.txt -e ".[all,build]" --only-binary cryptography
       # GGUF support. Built for any x86-64 or ARM processor of its kind, not just this runner's,
       # and left out (with a note in the build log) if it will not build here.
       - run: python -m pip install -c requirements.lock.txt "llama-cpp-python==$(python scripts/fetch_gpu_pack.py --version)" || echo "::warning::llama.cpp did not build; this installer will not run GGUF models"
@@ -225,8 +237,27 @@ jobs:
             dist/installers/*
             !dist/installers/SHA256SUMS*
 
+  open-macos:
+    # The finished .dmg on another Mac of its kind, opened as a user opens it.
+    name: open the dmg (${{ matrix.runner }})
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-${{ matrix.runner }}
+          path: dist/installers
+      - name: macOS opens ELI Legal from the .dmg, and it stays open
+        run: bash packaging/macos/open_check.sh dist/installers/*.dmg
+
   release:
-    needs: [linux, windows, macos]
+    needs: [linux, windows, macos, open-macos]
     # Publish what was built even if one platform failed, as long as Linux did not.
     if: ${{ always() && startsWith(github.ref, 'refs/tags/') && needs.linux.result == 'success' }}
     runs-on: ubuntu-latest
@@ -236,6 +267,9 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      - name: A Mac app that macOS did not open is not published
+        if: needs.open-macos.result != 'success'
+        run: rm -fv installers/*-macos-*.dmg
       - name: Checksums and notes
         run: |
           cd installers && sha256sum -- * > SHA256SUMS && cat SHA256SUMS && cd ..
@@ -248,7 +282,7 @@ jobs:
             echo "|---|---|"
             echo "| Linux | ${{ needs.linux.result }} |"
             echo "| Windows | ${{ needs.windows.result }} |"
-            echo "| macOS | ${{ needs.macos.result }} |"
+            echo "| macOS | ${{ needs.macos.result == 'success' && needs.open-macos.result || needs.macos.result }} |"
             echo
             echo "## SHA-256"
             echo
