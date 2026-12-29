@@ -4,11 +4,8 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 
 ## New in this version
 
-- **A new look, the ELI family's:** ELI's near-black ground with its faint cyan grid behind every page, glass cards, ELI's cyan-to-magenta for the next thing to do, a sidebar with an icon for each page in its group's colour, ELI's mark in the top bar, and the case's stages as soft pills. Every page, every state colour and every control is where it was.
-- **Python 3.14 is tested** on Linux, Windows and macOS, as are the installers from the source on Python 3.12 and 3.14 on every system, an Intel Mac included.
-- **Installing from the source on an Intel Mac works:** cryptography publishes no ready-made build for Intel Macs, so the installer compiles it, with Rust and OpenSSL from Homebrew, as the release build does.
-- **Training works on a machine whose only Python is 3.13 or 3.14** (Ubuntu 26.04, current Homebrew) and that has no uv: ELI Legal fetches uv's own program, pinned and checked by its SHA-256, and uv brings Python 3.12, the newest the training libraries take.
-- The first-administrator example names no one (`eli-legal init --admin admin`).
+- **The Mac apps open on the Macs they are for.** They were built for the build machine's own macOS 15, and an older Mac refused them. They are now built for macOS 14 on Apple silicon and macOS 13.5 on Intel, an older Mac is told so in plain words, and a release is published only once macOS has opened the finished download on both kinds of Mac.
+- **pypdf 7.4.2,** so a crafted PDF cannot make reading it use up the memory.
 
 ## Still to know
 
@@ -41,8 +38,8 @@ Every one of them includes the desktop application, the server with its browser 
 
 - **Linux:** the installer was installed, run through the synthetic dispute from filing to an approved, released report, and uninstalled; the AppImage ran the same dispute, and its desktop window was opened on a virtual display and typed into.
 - **Windows:** the program ran the synthetic dispute; the setup program was installed silently, started and uninstalled. The desktop application was not opened by a person.
-- **macOS (Intel and Apple silicon):** the program ran the synthetic dispute. The disk images were not opened by a person.
+- **macOS (Intel and Apple silicon):** every file in the app was checked for the processor and macOS it needs, macOS opened the finished disk image on each kind, and the program ran the synthetic dispute. No person has used it on a Mac yet.
 - The test suite (desktop application, server, browser application, security, the whole lifecycle, the benchmarks) passes on Linux, Windows and macOS.
-- **New in this version:** the trial starting on first use and covering practice matters only (a real matter refused on a trial, in the services and the deployment gate); the trial not restarted by deleting its record or moving the data folder; an ended trial key starting no second trial; a key entered during the trial; the licence window entering a key and activating a purchase by itself, letting the store through the network guard for that request alone, and sending nothing with hard offline on; `eli-legal licence buy`.
+- **Licensing:** the trial starting on first use and covering practice matters only (a real matter refused on a trial, in the services and the deployment gate); the trial not restarted by deleting its record or moving the data folder; an ended trial key starting no second trial; a key entered during the trial; the licence window entering a key and activating a purchase by itself, letting the store through the network guard for that request alone, and sending nothing with hard offline on; `eli-legal licence buy`.
 
 Installation and first steps: [docs/6_manuals/01_installation.md](https://github.com/ShadowESC95/ELI_Legal/blob/@TAG@/docs/6_manuals/01_installation.md).
