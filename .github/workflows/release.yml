@@ -207,7 +207,8 @@ jobs:
           UV_FIND_LINKS="${PIP_FIND_LINKS:-}" uv pip install --python-platform ${{ matrix.platform }} -c requirements.lock.txt -e ".[all,build]" --only-binary cryptography
       # GGUF support. Built for any x86-64 or ARM processor of its kind, not just this runner's,
       # and left out (with a note in the build log) if it will not build here.
-      - run: python -m pip install -c requirements.lock.txt "llama-cpp-python==$(python scripts/fetch_gpu_pack.py --version)" || echo "::warning::llama.cpp did not build; this installer will not run GGUF models"
+      # uv here too: pip brought numpy with it as built for macOS 14, which no Intel Mac on 13 can open.
+      - run: uv pip install --python-platform ${{ matrix.platform }} -c requirements.lock.txt "llama-cpp-python==$(python scripts/fetch_gpu_pack.py --version)" || echo "::warning::llama.cpp did not build; this installer will not run GGUF models"
         env:
           CMAKE_ARGS: "-DGGML_NATIVE=OFF"
       - run: PYTHON=python packaging/macos/build.sh
