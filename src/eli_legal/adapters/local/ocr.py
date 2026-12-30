@@ -14,12 +14,13 @@ guessed: the page is reported unread and the run holds on it.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from eli_legal.paths import find_program
 
 TIMEOUT = 120
 
@@ -41,14 +42,14 @@ class TesseractOcr:
 
     @classmethod
     def find(cls, setting: str = "auto", language: str = "eng") -> TesseractOcr:
-        """``auto``: the programs on the PATH. ``off``: none. Otherwise the path to tesseract."""
+        """``auto``: the installed programs. ``off``: none. Otherwise the path to tesseract."""
         value = (setting or "auto").strip()
         if value.lower() in ("off", "none", ""):
             return cls(None, None, language)
-        tesseract = shutil.which("tesseract") if value.lower() == "auto" else value
-        if tesseract and not Path(tesseract).exists() and not shutil.which(tesseract):
-            tesseract = None
-        return cls(tesseract, shutil.which("pdftoppm"), language)
+        tesseract = find_program("tesseract") if value.lower() == "auto" else value
+        if tesseract and not Path(tesseract).exists():
+            tesseract = find_program(tesseract)
+        return cls(tesseract, find_program("pdftoppm"), language)
 
     @property
     def available(self) -> bool:

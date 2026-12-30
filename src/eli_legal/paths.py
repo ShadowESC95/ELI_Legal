@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 
@@ -28,6 +30,18 @@ def data_roots(app: str) -> list[Path]:
         return [home / "Library" / "Application Support" / app]
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
     return [data / app, data / app.lower()]
+
+
+def program_folders(system: str = sys.platform) -> tuple[str, ...]:
+    """Where people's own programs are that an app's PATH lacks: a Mac app opened from the Finder
+    has neither Homebrew's folders nor MacPorts' on it, as a terminal does."""
+    return ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin") if system == "darwin" else ()
+
+
+def find_program(name: str, folders: Sequence[str] | None = None) -> str | None:
+    """The program of that name: on the PATH, or in ``folders`` (program_folders() unless given)."""
+    more = program_folders() if folders is None else folders
+    return shutil.which(name) or shutil.which(name, path=os.pathsep.join(more))
 
 
 def home_dir() -> Path | None:

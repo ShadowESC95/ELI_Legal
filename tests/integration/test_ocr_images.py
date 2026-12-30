@@ -3,6 +3,7 @@ this machine and marked as such, or reported unread and held; it is never guesse
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from eli_legal.application.ingestion_service import IMAGE_READER_VERSION
 from eli_legal.domain.enums import DocumentStatus, DocumentType, HoldScope
 from eli_legal.domain.errors import UnsupportedDocument
 from eli_legal.domain.models import Document, Hold
+from eli_legal.paths import find_program, program_folders
 
 A = "arb.keane"
 PHOTO = Path(__file__).parents[1] / "fixtures" / "exhibit_photo.png"
@@ -31,6 +33,17 @@ def _add(sv, mid, name="exhibit_c7_photo.png", raw=None):
 def _holds(sv, mid, rid, document_id):
     return {h.reason_code: h for h in sv.ctx.store.list(Hold, mid, run_id=rid)
             if h.scope is HoldScope.DOCUMENT and h.subject_id == document_id}  # fmt: skip
+
+
+def test_a_program_installed_with_homebrew_is_found_by_an_app_opened_from_the_finder(tmp_path):
+    """The Finder gives an app a PATH without Homebrew, where the manual says to install both."""
+    name = "a_reader_only_homebrew_has"
+    program = tmp_path / (name + (".cmd" if os.name == "nt" else ""))
+    program.write_text("#!/bin/sh\n")
+    program.chmod(0o755)
+    assert find_program(name) is None, "it is not on the PATH"
+    assert Path(find_program(name, [str(tmp_path)]) or "").stem == name
+    assert "/opt/homebrew/bin" in program_folders("darwin") and not program_folders("linux")
 
 
 def test_an_image_is_known_by_its_bytes_and_still_refused_where_ocr_is_not_asked_for():
