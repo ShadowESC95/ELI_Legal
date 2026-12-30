@@ -36,6 +36,8 @@ UninstallDisplayIcon={app}\eli-legal-gui.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+WizardImageFile={#Root}\build\wizard\large.bmp,{#Root}\build\wizard\large_2x.bmp
+WizardSmallImageFile={#Root}\build\wizard\small.bmp,{#Root}\build\wizard\small_2x.bmp
 InfoBeforeFile={#Root}\packaging\INSTALL_NOTICE.txt
 #if FileExists(AddBackslash(SourcePath) + Root + "\LICENSE")
 LicenseFile={#Root}\LICENSE

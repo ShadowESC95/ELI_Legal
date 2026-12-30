@@ -141,7 +141,7 @@ class MainWindow(QMainWindow):
         line = QHBoxLayout(header)
         line.setContentsMargins(14, 9, 14, 9)
         mark = QLabel()
-        mark.setPixmap(icons.brand_mark(28))
+        mark.setPixmap(icons.brand_mark(36))
         mark.setToolTip("ELI Legal: one of the ELI applications")
         title = label("ELI Legal", "title")
         middle = Qt.AlignmentFlag.AlignVCenter

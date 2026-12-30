@@ -5,6 +5,8 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 ## New in this version
 
 - **The Mac apps open on the Macs they are for.** They were built for the build machine's own macOS 15, and an older Mac refused them. They are now built for macOS 14 on Apple silicon and macOS 13.5 on Intel, an older Mac is told so in plain words, and a release is published only once macOS has opened the finished download on both kinds of Mac.
+- **Scans are read on a Mac.** The app opened from the Finder did not see the Tesseract and Poppler that Homebrew or MacPorts installed; it does now.
+- **An icon of its own.** The ELI ring with LEGAL in it, in the window, the installers, the desktop entries and the web pages.
 - **pypdf 7.4.2,** so a crafted PDF cannot make reading it use up the memory.
 
 ## Still to know
