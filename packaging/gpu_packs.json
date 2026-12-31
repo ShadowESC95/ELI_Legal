@@ -1,18 +1,33 @@
 {
-  "llama_cpp_python": "0.3.35",
+  "llama_cpp_python": "0.3.38.4",
+  "elsewhere": "0.3.35",
   "source": "https://github.com/ShadowESC95/ELI_v2.0/releases/download/gpu-packs",
-  "shipped": {
+  "engines": {
     "linux-x86_64": {
-      "file": "vulkan-llama_cpp_python-0.3.35-py3-none-linux_x86_64.whl",
-      "sha256": "357ad088f3463add979156851d1e2e6d01c6e6c598b62f46042d177f37986ccf"
+      "file": "vulkan-llama_cpp_python-0.3.38.4-py3-none-linux_x86_64.whl",
+      "sha256": "f8add08784b6e063ae1d212647931137299d5d07a046613db55e24d0f0a6d1c9",
+      "glibc": "2.34"
+    },
+    "linux-aarch64": {
+      "file": "vulkan-llama_cpp_python-0.3.38.4-py3-none-linux_aarch64.whl",
+      "sha256": "f7eefd29fb45e301540111124b16eeb641bf8e5170035fba52bcd27c4dd4e251",
+      "glibc": "2.38"
     },
     "windows-amd64": {
-      "file": "vulkan-llama_cpp_python-0.3.35-py3-none-win_amd64.whl",
-      "sha256": "3806d70a1f90910dbdaf790775d9be7ecc935ee36c0bda0e9f0d4a3db3c1f6ad"
+      "file": "vulkan-llama_cpp_python-0.3.38.4-py3-none-win_amd64.whl",
+      "sha256": "6cdc261483f1a4755c9223079223eca1707cf6300029681a2f993259b44afc47"
+    },
+    "darwin-x86_64": {
+      "file": "vulkan-llama_cpp_python-0.3.38.4-py3-none-macosx_13_0_x86_64.whl",
+      "sha256": "8f055c98e5ca7e175e793e4e4db92073e8a0629b1308daf6a60d62ecd6527a05"
+    },
+    "darwin-arm64": {
+      "file": "metal-llama_cpp_python-0.3.38.4-py3-none-macosx_14_0_arm64.whl",
+      "sha256": "690be1d40f4c08c15a43693a1c8b9ee3d7e195f12e31389ee73e64a74ce25d51"
     }
   },
   "others": {
-    "cuda-llama_cpp_python-0.3.35-py3-none-linux_x86_64.whl": "c59d5366af22f693f6c081a591055f13fc879a619df468be48f87f227934b353",
-    "cuda-llama_cpp_python-0.3.35-py3-none-win_amd64.whl": "a53c9b6e386de34db5b44f10fcd50639f11ec6aad5d08ac7f5b0f864a0196376"
+    "cuda-llama_cpp_python-0.3.38.4-py3-none-linux_x86_64.whl": "7a567ed2704c188303d54f4454e444f38b1b4973d63070b52581b2bfddefcc80",
+    "cuda-llama_cpp_python-0.3.38.4-py3-none-win_amd64.whl": "4df4d79de051df26fd7817e17291d40cfaf8031cce30fe2da10c003a10c5b12b"
   }
 }

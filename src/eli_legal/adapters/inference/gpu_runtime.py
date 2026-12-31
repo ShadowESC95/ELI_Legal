@@ -1,15 +1,15 @@
 """A llama.cpp that can use the graphics card.
 
-The llama.cpp inside ELI Legal runs on the processor, so that it starts on every machine.
-Graphics support is a separate, complete copy of llama.cpp for Python built for CUDA or Vulkan
-(a "pack"): the packs ELI v2 and v3 use. One is switched on, before llama.cpp is first imported,
-only after it has been started in a throwaway process and shown it can place layers on this
-machine's card. If none passes, the built-in one runs, on the processor, and says so. On macOS
-the built-in one already uses the card (Metal) and there is nothing to switch.
+The llama.cpp inside ELI Legal is the one ELI v3 uses: one build for each kind of computer, which
+runs on any processor of that kind and, through Vulkan (Metal on Apple's own chips), on any
+maker's card. Before a card is used it is asked, in a process of its own and once for each engine
+and driver, whether it gives the processor's answers (``card_check``). A card that does not is
+left out; with none left the model runs on the processor, and Settings says why.
 
-Where a pack is looked for, in order: ELI Legal's own runtime folder (put there by an
-administrator from a file, or unpacked from the copy shipped inside the installer); ELI v3's;
-ELI v2's. Nothing is downloaded: ELI Legal makes no connection for this.
+An NVIDIA card is faster with CUDA. That is a separate, complete copy of llama.cpp for Python (a
+"pack"), used in place of the built-in one after the same test. Where a pack is looked for, in
+order: ELI Legal's own runtime folder (put there by an administrator from a file); ELI v3's; ELI
+v2's. Nothing is downloaded: ELI Legal makes no connection for this.
 
 An installed copy carries llama.cpp's libraries on its library path, so there a pack must be the
 same version as the built-in one: two versions' libraries in one process share names and crash.
@@ -23,6 +23,7 @@ import ctypes.util
 import hashlib
 import importlib
 import importlib.metadata
+import importlib.util
 import json
 import logging
 import os
@@ -37,13 +38,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from eli_legal.adapters.inference import hardware
+from eli_legal.adapters.inference import card_check, hardware
 from eli_legal.domain.errors import InvalidInput
 from eli_legal.paths import data_roots, runtime_dir
 
 log = logging.getLogger(__name__)
 
 PROBE_OK = "gpu-runtime-ok"
+BUILT_IN = "built in"
+_CARDS_SEEN = "graphics cards: "
+# which of a backend's cards it may use, by the driver's own numbers
+_ONLY_CARDS = {"cuda": "CUDA_VISIBLE_DEVICES", "vulkan": "GGML_VK_VISIBLE_DEVICES"}
 _PROBE_SECONDS = 180
 _WHEEL_NAME = re.compile(r"^(cuda|vulkan)-llama_cpp_python-(\d+(?:\.\d+)+)-.+\.whl$")
 _VERSION_LINE = re.compile(r'^__version__\s*=\s*["\']([^"\']+)["\']', re.M)
@@ -54,7 +59,7 @@ class Pack:
     path: Path
     backend: str  # cuda | vulkan | unknown
     version: str  # of llama.cpp for Python
-    origin: str  # ELI Legal | ELI v3 | ELI v2
+    origin: str  # ELI Legal | ELI v3 | ELI v2 | built in
 
     def describe(self) -> str:
         return f"llama.cpp {self.version} for {self.backend} ({self.origin}'s)"
@@ -67,7 +72,7 @@ class Runtime:
     available: bool = False
     version: str = ""
     backend: str = "cpu"  # cpu | cuda | vulkan | metal
-    origin: str = "built in"
+    origin: str = BUILT_IN
     path: str = ""
     offload: bool = False  # it can place layers on a card
     notes: list[str] = field(default_factory=list)
@@ -75,7 +80,7 @@ class Runtime:
     def describe(self) -> str:
         if not self.available:
             return "llama.cpp for Python is not installed here"
-        where = "built in" if self.origin == "built in" else f"{self.origin}'s"
+        where = "built in" if self.origin == BUILT_IN else f"{self.origin}'s"
         what = "graphics card" if self.offload else "processor only"
         return f"llama.cpp {self.version} ({self.backend}, {where}): {what}"
 
@@ -123,7 +128,7 @@ def _backend_of(pack: Path) -> str:
         pass
     lib = pack / "llama_cpp" / "lib"
     names = [p.name.lower() for p in lib.iterdir()] if lib.is_dir() else []
-    for backend in ("cuda", "vulkan"):
+    for backend in ("cuda", "vulkan", "metal"):
         if any(f"ggml-{backend}" in n for n in names):
             return backend
     return "unknown"
@@ -149,15 +154,6 @@ def installed() -> list[Pack]:
     return list(found.values())
 
 
-def shipped_wheels() -> list[Path]:
-    """Pack files shipped inside an installed copy."""
-    base = getattr(sys, "_MEIPASS", None)
-    folder = Path(base) / "gpu-packs" if base else None
-    if folder is None or not folder.is_dir():
-        return []
-    return sorted(p for p in folder.glob("*.whl") if _WHEEL_NAME.match(p.name))
-
-
 def builtin_version() -> str:
     """The version of the llama.cpp for Python that is part of this copy, without importing it.
     Decided once, before any pack is on the path."""
@@ -173,6 +169,17 @@ def builtin_version() -> str:
             "",
         )
     return _builtin
+
+
+def builtin() -> Pack | None:
+    """The llama.cpp that is part of this copy, when it can use a card. Asked before any pack is
+    on the path, and without importing it."""
+    spec = importlib.util.find_spec("llama_cpp")
+    if spec is None or not spec.origin:
+        return None
+    folder = Path(spec.origin).resolve().parent.parent
+    backend = _backend_of(folder)
+    return None if backend == "unknown" else Pack(folder, backend, builtin_version(), BUILT_IN)
 
 
 def _order(packs: list[Pack], hw: hardware.Hardware) -> list[Pack]:
@@ -195,6 +202,37 @@ def _load(path: Path | str, *, share: bool = False) -> bool:
     return True
 
 
+def _find_vulkan() -> None:
+    """The Vulkan loader belongs to the graphics driver and is not in the engine. Inside an
+    installed copy the library path points at the copy's own libraries, so it is loaded by path
+    here; and the drivers' descriptions are named, or none is found."""
+    if not sys.platform.startswith("linux"):
+        return
+    if not os.environ.get("VK_ICD_FILENAMES"):
+        icds = [
+            str(f)
+            for d in (
+                "/usr/share/vulkan/icd.d",
+                "/etc/vulkan/icd.d",
+                "/usr/lib/x86_64-linux-gnu/GL/vulkan/icd.d",
+            )
+            if Path(d).is_dir()
+            for f in sorted(Path(d).glob("*.json"))
+        ]
+        if icds:
+            os.environ["VK_ICD_FILENAMES"] = ":".join(icds)
+    named = ctypes.util.find_library("vulkan")
+    for candidate in (
+        *([named] if named else []),
+        "/usr/lib/x86_64-linux-gnu/libvulkan.so.1",
+        "/usr/lib64/libvulkan.so.1",
+        "/usr/lib/libvulkan.so.1",
+        "libvulkan.so.1",
+    ):
+        if _load(candidate, share=True):
+            break
+
+
 def _preload(pack: Path) -> None:
     """Load the pack's own libraries by path before llama.cpp is imported, so each later lookup
     by name resolves inside the pack and not in a copy on the library path.
@@ -204,6 +242,8 @@ def _preload(pack: Path) -> None:
     lib = pack / "llama_cpp" / "lib"
     if not lib.is_dir():
         return
+    if _backend_of(pack) == "cuda":  # the NVIDIA pack has Vulkan's library too: the same card twice
+        os.environ["ELI_ENGINE_WITHOUT"] = "vulkan"
     if sys.platform == "win32":
         os.add_dll_directory(str(lib))
         for pattern in ("cudart64*.dll", "cublasLt64*.dll", "cublas64*.dll"):
@@ -214,37 +254,12 @@ def _preload(pack: Path) -> None:
         for found in sorted(lib.glob(pattern)):
             _load(found)
     if any(lib.glob("libggml-vulkan.so*")):
-        # The Vulkan loader belongs to the graphics driver and is not in the pack. Inside an
-        # installed copy the library path points at the copy's own libraries, so it is loaded
-        # by path here; and the drivers' descriptions are named, or none is found.
-        if not os.environ.get("VK_ICD_FILENAMES"):
-            icds = [
-                str(f)
-                for d in (
-                    "/usr/share/vulkan/icd.d",
-                    "/etc/vulkan/icd.d",
-                    "/usr/lib/x86_64-linux-gnu/GL/vulkan/icd.d",
-                )
-                if Path(d).is_dir()
-                for f in sorted(Path(d).glob("*.json"))
-            ]
-            if icds:
-                os.environ["VK_ICD_FILENAMES"] = ":".join(icds)
-        named = ctypes.util.find_library("vulkan")
-        for candidate in (
-            *([named] if named else []),
-            "/usr/lib/x86_64-linux-gnu/libvulkan.so.1",
-            "/usr/lib64/libvulkan.so.1",
-            "/usr/lib/libvulkan.so.1",
-            "libvulkan.so.1",
-        ):
-            if _load(candidate, share=True):
-                break
+        _find_vulkan()
+    # an engine with a library per processor level loads its own cards' libraries, and only then
+    linked = ("libggml-cpu.so*", "libggml-vulkan.so*", "libggml-cuda.so*")
     for pattern in (
         "libggml-base.so*",
-        "libggml-cpu.so*",
-        "libggml-vulkan.so*",
-        "libggml-cuda.so*",
+        *(linked if any(lib.glob("libggml-cpu.so*")) else ()),
         "libggml.so*",
     ):
         for found in sorted(lib.glob(pattern)):
@@ -295,20 +310,33 @@ def _import_llama() -> tuple[Any, bool]:
             return module, False
 
 
-def probe(pack_dir: str) -> int:
-    """Run in a process of its own (``eli-legal gpu probe DIR``): switch this pack on exactly as
-    the application would and report whether it can place layers on a card. A pack that only
-    imports is worse than none: it would replace the built-in llama.cpp with a slower one."""
-    _switch_on(Path(pack_dir))
+def probe(target: str) -> int:
+    """Run in a process of its own (``eli-legal gpu probe DIR``, or ``built in``): start this
+    llama.cpp exactly as the application would and report whether it can place layers on a card
+    and whether each card gives the processor's answers. One that only imports is worse than none:
+    it would replace the built-in llama.cpp with a slower one."""
+    if target == BUILT_IN:
+        _find_vulkan()
+    else:
+        _switch_on(Path(target))
     module, offload = _import_llama()
-    if not offload:
+    with _quiet():
+        found = card_check.cards(module) if offload else []
+    if not found:
         refused = next((r for r in _not_loaded if "ggml" in r), "")
         print(
             "it loaded but cannot place layers on a card"
             + (f": the system refused {refused[:300]}" if refused else "")
         )
         return 2
-    print(PROBE_OK, getattr(module, "__version__", ""))
+    print(f"{_CARDS_SEEN}{len(found)}", flush=True)
+    with _quiet():
+        answers = card_check.ask(module, found)
+    wrong = [a for a in answers if not a.right]
+    if wrong:
+        print("; ".join(f"{a.card} gave other answers than the processor" for a in wrong))
+        return 3
+    print(PROBE_OK, getattr(module, "__version__", ""), "on", "; ".join(a.card for a in answers))
     return 0
 
 
@@ -324,56 +352,89 @@ def _verified_file() -> Path:
 
 
 def _verify_key(pack: Pack) -> str:
+    """This engine with these drivers. Not its folder: an AppImage is opened in another each time."""
     try:
         stamp = int((pack.path / "llama_cpp" / "__init__.py").stat().st_mtime)
     except OSError:
         stamp = 0
-    return f"{pack.path}|{pack.version}|{pack.backend}|{stamp}"
+    drivers = hashlib.sha256(card_check.drivers().encode()).hexdigest()[:16]
+    return f"{pack.origin}|{pack.version}|{pack.backend}|{stamp}|{drivers}"
+
+
+def _known() -> dict[str, Any]:
+    try:
+        known = json.loads(_verified_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return known if isinstance(known, dict) else {}
+
+
+def _start(pack: Pack, only: str = "") -> tuple[bool, str]:
+    """This engine started in a process of its own, with all its cards or only the numbered one."""
+    env = dict(os.environ)
+    if only:
+        env[_ONLY_CARDS[pack.backend]] = only
+    target = BUILT_IN if pack.origin == BUILT_IN else str(pack.path)
+    try:
+        out = subprocess.run(  # noqa: S603 - our own program, fixed arguments
+            [*_own_command(), "gpu", "probe", target],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=_PROBE_SECONDS,
+            check=False,
+            env=env,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+    detail = "\n".join(x.strip() for x in (out.stdout, out.stderr) if x and x.strip())
+    if out.returncode < 0:
+        detail = f"{detail}\nit stopped with signal {-out.returncode}"
+    return out.returncode == 0 and PROBE_OK in (out.stdout or ""), detail
 
 
 def verify(pack: Pack, *, again: bool = False) -> tuple[bool, str]:
-    """Whether this pack places layers on this machine's card, shown by starting it in a
-    process of its own. A pass is remembered; a failure is tried again the next time the
-    program starts, since a driver may have been put right in between."""
+    """Whether this engine can use a card of this machine: it places layers on it and the card
+    gives the processor's answers. Where one of several cards fails, each is asked by itself and
+    the ones that pass are the ones used. A pass is remembered; a failure is tried again the next
+    time the program starts, since a driver may have been put right in between."""
     key = _verify_key(pack)
     if not again:
-        try:
-            if key in json.loads(_verified_file().read_text(encoding="utf-8")):
-                return True, "verified before"
-        except (OSError, ValueError):
-            pass
+        if key in _known():
+            return True, "verified before"
         if key in _failed:
             return False, _failed[key]
-    try:
-        out = subprocess.run(  # noqa: S603 - our own program, fixed arguments
-            [*_own_command(), "gpu", "probe", str(pack.path)],
-            capture_output=True,
-            text=True,
-            timeout=_PROBE_SECONDS,
-            check=False,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        detail = "\n".join(x.strip() for x in (out.stdout, out.stderr) if x and x.strip())
-        ok = out.returncode == 0 and PROBE_OK in (out.stdout or "")
-        if out.returncode < 0:
-            detail = f"it stopped with signal {-out.returncode}\n{detail}"
-    except (OSError, subprocess.SubprocessError) as exc:
-        ok, detail = False, f"{type(exc).__name__}: {exc}"
+    ok, detail = _start(pack)
+    only = _ONLY_CARDS.get(pack.backend, "")
+    seen = re.search(rf"^{_CARDS_SEEN}(\d+)$", detail, re.M)
+    cards = ""
+    if not ok and only and seen and int(seen[1]) > 1 and not os.environ.get(only):
+        right = [str(i) for i in range(int(seen[1])) if _start(pack, str(i))[0]]
+        ok, cards = bool(right), ",".join(right)
     if not ok:
         _failed[key] = detail[-600:] or "no output"
         return False, _failed[key]
+    known = _known()
+    known[key] = {
+        "backend": pack.backend,
+        "version": pack.version,
+        "origin": pack.origin,
+        "cards": cards,
+    }
     try:
         path = _verified_file()
         path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            known = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            known = {}
-        known[key] = {"backend": pack.backend, "version": pack.version, "origin": pack.origin}
         path.write_text(json.dumps(known, indent=2), encoding="utf-8")
     except OSError:
-        log.debug("could not remember the verified pack", exc_info=True)
+        log.debug("could not remember the verified engine", exc_info=True)
     return True, detail[-300:]
+
+
+def _use_right_cards(pack: Pack) -> None:
+    cards = _known().get(_verify_key(pack), {}).get("cards")
+    if cards:
+        os.environ[_ONLY_CARDS[pack.backend]] = cards
 
 
 def _fits_this_copy(pack: Pack, builtin: str) -> str:
@@ -386,20 +447,6 @@ def _fits_this_copy(pack: Pack, builtin: str) -> str:
     return ""
 
 
-def _unpack_shipped(hw: hardware.Hardware) -> Pack | None:
-    """Put the pack shipped inside the installer in ELI Legal's own runtime folder."""
-    wanted = "cuda" if hw.gpu_vendor == "nvidia" else "vulkan"
-    wheels = shipped_wheels()
-    for backend in dict.fromkeys((wanted, "vulkan")):
-        for wheel in wheels:
-            if wheel.name.startswith(backend + "-"):
-                try:
-                    return install(wheel)
-                except (InvalidInput, OSError):
-                    log.warning("the shipped pack %s was not unpacked", wheel.name, exc_info=True)
-    return None
-
-
 def _try(pack: Pack, runtime: Runtime) -> bool:
     """Switch this pack on if it fits this copy and passes; say why not otherwise."""
     reason = _fits_this_copy(pack, builtin_version())
@@ -409,10 +456,12 @@ def _try(pack: Pack, runtime: Runtime) -> bool:
     if reason:
         runtime.notes.append(reason)
         return False
+    _use_right_cards(pack)
     _switch_on(pack.path)
     try:
         module, offload = _import_llama()
     except Exception as exc:  # a pack that cannot be imported must not end the attempt
+        os.environ.pop("ELI_ENGINE_WITHOUT", None)
         runtime.notes.append(f"{pack.describe()} could not be loaded: {type(exc).__name__}")
         sys.path.remove(str(pack.path))
         _forget_llama()
@@ -426,31 +475,40 @@ def _try(pack: Pack, runtime: Runtime) -> bool:
 def _activate() -> Runtime:
     runtime = Runtime()
     choice = os.environ.get("ELI_LEGAL_GPU", "auto").strip().lower()
-    if sys.platform != "darwin" and choice not in ("off", "0", "no", "cpu"):
-        hw = hardware.detect()
-        if hw.has_gpu:
-            builtin_version()
-            packs = installed()
-            if choice == "own":
-                packs = [p for p in packs if p.origin == "ELI Legal"]
-            if any(_try(pack, runtime) for pack in _order(packs, hw)):
-                return runtime
-            if not any(p.origin == "ELI Legal" for p in packs):
-                shipped = _unpack_shipped(hw)
-                if shipped is not None and _try(shipped, runtime):
-                    return runtime
+    off = choice in ("off", "0", "no", "cpu")
+    own = builtin()
+    hw = hardware.detect()
+    if hw.has_gpu and not off:
+        packs = [] if sys.platform == "darwin" else installed()
+        if choice == "own":
+            packs = [p for p in packs if p.origin == "ELI Legal"]
+        if own is not None:  # it is the Vulkan one itself
+            packs = [p for p in packs if p.backend != own.backend]
+        if any(_try(pack, runtime) for pack in _order(packs, hw)):
+            return runtime
+        if own is None:
             if not runtime.notes:
                 runtime.notes.append(
-                    f"{hw.gpu_name} is present and no graphics pack for llama.cpp is installed"
+                    f"{hw.gpu_name} is present and this llama.cpp was built for the processor only"
                 )
+        else:
+            ok, detail = verify(own)
+            if ok:
+                _use_right_cards(own)
+                _find_vulkan()
+            else:
+                off = True
+                runtime.notes.append(f"{hw.gpu_name} is not used: {detail}")
+    if off and own is not None:
+        os.environ["ELI_ENGINE_WITHOUT"] = own.backend  # its library can end the program
     try:
         module, offload = _import_llama()
     except Exception:  # an import that fails for any reason means it cannot be used
         return runtime
-    runtime.available, runtime.offload = True, offload
+    runtime.available, runtime.offload = True, offload and not off
     runtime.version = str(getattr(module, "__version__", ""))
-    if offload:
-        runtime.backend = "metal" if sys.platform == "darwin" else "graphics"
+    if runtime.offload:
+        runtime.backend = own.backend if own is not None else "graphics"
     return runtime
 
 
@@ -566,5 +624,4 @@ def status() -> dict[str, Any]:
             }
             for p in installed()
         ],
-        "shipped": [w.name for w in shipped_wheels()],
     }

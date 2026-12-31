@@ -74,9 +74,9 @@ Remove it by dragging ELI Legal from Applications to the Bin. Your data is kept.
 ## Linux
 
 Any of the three Linux files works on any x86-64 distribution made since 2022: they are built on
-Ubuntu 22.04 and need its C library (glibc 2.35) or newer. A graphics pack, to run a model on the
-graphics card, needs glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39, a current Arch);
-on an older system a model runs on the processor.
+Ubuntu 22.04 and need its C library (glibc 2.35) or newer. A model
+runs on the graphics card where the card's Vulkan driver is installed (`libvulkan1` and the card's
+own driver), and on the processor everywhere else.
 
 ### Ubuntu and Debian: the package
 
@@ -228,13 +228,12 @@ its wheel with their licence and points pip at its folder first:
 running `install.ps1`). The ready-made installers above include it, and SQLCipher, which encrypts
 the databases.
 
-The installer also adds llama.cpp, which runs GGUF model files in process, at the version the
-graphics packs are built at. Where there is no ready-made build for the machine it is compiled,
-which takes some minutes and needs a C and C++ compiler. If that fails the installation still
-completes, and the installer says what is missing and the one command to run afterwards. A
-graphics pack (`eli-legal gpu install FILE`) is a complete llama.cpp and needs no compiler, and
-a model server on the machine works without either. `--no-models` (`-NoModels` on Windows)
-leaves llama.cpp out.
+The installer also adds llama.cpp, which runs GGUF model files in process: the file ELI publishes
+for this kind of computer, checked against its checksum, which needs no compiler and uses any
+maker's graphics card. On a computer there is no file for, it is compiled, which takes some minutes
+and needs a C and C++ compiler. If that fails the installation still completes, and the installer
+says what went wrong and the one command to run afterwards; a model server on the machine works
+without it. `--no-models` (`-NoModels` on Windows) leaves llama.cpp out.
 
 For development instead: `python -m venv .venv && . .venv/bin/activate && pip install -e '.[dev,all]'`.
 **A development checkout keeps its own data beside the code**, in `./data` and `./secrets` of the

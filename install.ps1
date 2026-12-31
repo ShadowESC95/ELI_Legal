@@ -36,24 +36,18 @@ Write-Host "Installing ELI Legal and what it needs ..."
 & $VenvPy -m pip install --quiet -c (Join-Path $Root "requirements.lock.txt") "$Root[$Extras,packs]"
 if ($LASTEXITCODE -ne 0) { throw "installation failed" }
 
-# llama.cpp runs GGUF model files in process. At the version the graphics packs are built at:
-# two versions' libraries cannot share a process. It is compiled on this machine when there is
-# no ready-made build for it, and the program is complete without it (a model server works).
+# llama.cpp runs GGUF model files in process: the engine ELI Legal is built and tested with, which
+# runs on this processor and on any maker's graphics card. It is compiled here only on a kind of
+# computer there is no ready-made one for. The program is complete without it (a model server works).
 if (-not $NoModels) {
-    $Llama = "llama-cpp-python==" + (& $VenvPy (Join-Path $Root "scripts\fetch_gpu_pack.py") --version)
-    $BuildLog = Join-Path $Prefix "llama-build.log"
-    Write-Host "Adding llama.cpp to run GGUF model files (compiled here when there is no ready-made build; that takes some minutes) ..."
-    & $VenvPy -m pip install --quiet --log $BuildLog -c (Join-Path $Root "requirements.lock.txt") $Llama
-    if ($LASTEXITCODE -eq 0) {
-        if (Test-Path $BuildLog) { Remove-Item -Force $BuildLog }
-    } else {
+    $Fetch = Join-Path $Root "scripts\fetch_gpu_pack.py"
+    Write-Host "Adding llama.cpp to run GGUF model files ..."
+    & $VenvPy $Fetch --install
+    if ($LASTEXITCODE -ne 0) {
         Write-Host ""
-        Write-Host "llama.cpp could not be built here, so GGUF model files will not run in process yet."
-        Write-Host "  It needs the C++ build tools:  https://visualstudio.microsoft.com/visual-cpp-build-tools/  (Desktop development with C++)"
-        Write-Host "  Then:                          `"$VenvPy`" -m pip install -c `"$Root\requirements.lock.txt`" `"$Llama`""
-        Write-Host "  What the build said:           $BuildLog"
-        Write-Host "  Without it: a graphics pack (eli-legal gpu install FILE) is a complete llama.cpp and"
-        Write-Host "  needs no compiler, and a model server on this machine works as it is."
+        Write-Host "llama.cpp could not be added, so GGUF model files will not run in process yet."
+        Write-Host "  To try again:  & `"$VenvPy`" `"$Fetch`" --install"
+        Write-Host "  A model server on this machine works as it is."
         Write-Host ""
     }
 }

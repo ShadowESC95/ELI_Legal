@@ -74,47 +74,39 @@ For this machine only, in `.env` in the data folder or the environment:
 | `ELI_LEGAL_GGUF_FIT` | `balanced` (default: keep the context, give up layers), `max_gpu` (keep the layers, give up context), `max_ctx` |
 | `ELI_LEGAL_VRAM_RESERVE_MB` | Graphics memory left unallocated (default 700; 400 for graphics that share system memory) |
 | `ELI_LEGAL_RAM_BUDGET_PERCENT` | Share of the free system memory a model may take, 10 to 75 (default 60; 70 on a processor-only machine of 16 GB or less) |
-| `ELI_LEGAL_GPU` | `auto` (default), `own` (only ELI Legal's own graphics pack), `off` (processor only) |
+| `ELI_LEGAL_GPU` | `auto` (default), `own` (no pack of ELI v3's or v2's), `off` (processor only) |
 
 ## The graphics card
 
-The llama.cpp inside ELI Legal runs on the processor, so that it starts on every machine. To use a
-graphics card it switches on a *graphics pack*: a complete llama.cpp built for the card (CUDA for
-NVIDIA; Vulkan for NVIDIA, AMD and Intel). A pack is used only after it has been started in a
-process of its own and shown that it can place layers on this machine's card; otherwise the
-built-in llama.cpp runs, on the processor, and Settings, Model says why. On macOS the built-in
-llama.cpp already uses the card (Metal).
+The llama.cpp inside ELI Legal is the one ELI v3 uses. One build for each kind of computer runs on
+any processor of that kind and on any maker's card: through Vulkan on Windows, Linux and Macs with
+an Intel processor, through Metal on Macs with an Apple chip.
 
-Where a pack comes from, in the order tried. **Nothing is downloaded: ELI Legal makes no
-connection for this.**
+Before a card is used it is tested, once for each version of llama.cpp and of the driver: a very
+small model runs on the processor and on the card, in a process of its own, and the answers are
+compared. This takes from a few seconds to half a minute at the first use of a model. A card that gives other answers, or
+ends the test, is not used; where there are several, the ones that pass are. With none left the
+model runs on the processor, and Settings, Model says why.
+
+An NVIDIA card is a little faster with a *graphics pack*, a complete llama.cpp built for CUDA. It is
+used in place of the built-in one after the same test. **Nothing is downloaded: ELI Legal makes no
+connection for this.** Where a pack comes from, in the order tried:
 
 1. One an administrator installed from a file: Settings, Model, "Install a graphics pack from a
    file…", or `eli-legal gpu install <file>`. A recorded decision.
 2. ELI v3's or ELI v2's, if either is installed on the machine and has set up its own.
-3. The Vulkan pack shipped inside the Linux and Windows installers, unpacked at first need.
 
-An NVIDIA card is tried with CUDA first and then Vulkan; other cards with Vulkan. The pack files
-are the ones published with ELI
-(`cuda-llama_cpp_python-<version>-….whl`, `vulkan-llama_cpp_python-<version>-….whl`); an installed
+The pack file is the one published with ELI (`cuda-llama_cpp_python-<version>-….whl`); an installed
 copy uses only a pack of the same llama.cpp version as its built-in one.
-
-On Linux a pack needs a system as new as the one the packs are built on (C library 2.38: Ubuntu
-24.04, Debian 13, Fedora 39, or newer). On an older system the pack's own test fails, the reason
-is shown in the system's own words, and the model runs on the processor. ELI Legal uses the
-system's C++ runtime, not a copy of its own, for the same reason: a pack and the machine's
-graphics drivers need the newer one.
 
 `eli-legal gpu status` shows the machine, the llama.cpp in use and the packs found.
 
 ## Installing GGUF support from source
 
-`install.sh` and `install.ps1` add llama.cpp themselves, at the version the graphics packs are
-built at, and say what is missing when it cannot be built. By hand it is
-`pip install 'eli-legal[gguf]'`. llama.cpp is compiled where no prebuilt package exists, which
-needs a C/C++ compiler, and that build runs on the processor. A source installation uses a
-graphics pack in the same way as an installed copy, and can use one where llama.cpp could not be
-compiled: the installers add what a pack needs from Python (`eli-legal[packs]`). The packaged
-installers include llama.cpp where it built on the release machine; `eli-legal model show`
-reports `gguf_supported`.
+`install.sh` and `install.ps1` add the same llama.cpp themselves, from the files published with ELI,
+each checked against its checksum (`scripts/fetch_gpu_pack.py --install`). It needs no compiler. On
+a computer there is no ready-made file for (Linux with a C library older than 2.34, or 2.38 on ARM,
+or another kind of processor), llama.cpp is compiled there, which needs a C and C++ compiler, and that build
+runs on the processor. `eli-legal model show` reports `gguf_supported`.
 
 The browser application lists GGUF models by name only; the server never shows their paths.

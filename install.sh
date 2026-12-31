@@ -90,31 +90,21 @@ if [ "$EXTRAS" = "all" ] && [ "$(uname -s)" = "Linux" ]; then
   fi
 fi
 
-# llama.cpp runs GGUF model files in process. At the version the graphics packs are built at:
-# two versions' libraries cannot share a process. It is compiled on this machine when there is
-# no ready-made build for it, and the program is complete without it (a model server works).
+# llama.cpp runs GGUF model files in process: the engine ELI Legal is built and tested with, which
+# runs on this processor and on any maker's graphics card. It is compiled here only on a kind of
+# computer there is no ready-made one for. The program is complete without it (a model server works).
 if [ "$MODELS" = 1 ]; then
-  LLAMA="llama-cpp-python==$("$PREFIX/venv/bin/python" "$ROOT/scripts/fetch_gpu_pack.py" --version)"
-  echo "Adding llama.cpp to run GGUF model files (compiled here when there is no ready-made build; that takes some minutes) ..."
-  if "$PREFIX/venv/bin/python" -m pip install --quiet --log "$PREFIX/llama-build.log" -c "$ROOT/requirements.lock.txt" "$LLAMA"; then
-    rm -f "$PREFIX/llama-build.log"
+  echo "Adding llama.cpp to run GGUF model files ..."
+  if ! "$PREFIX/venv/bin/python" "$ROOT/scripts/fetch_gpu_pack.py" --install > "$PREFIX/llama-build.log" 2>&1; then
+    echo
+    echo "llama.cpp could not be added, so GGUF model files will not run in process yet."
+    tail -n 3 "$PREFIX/llama-build.log" | sed 's/^/  /'
+    echo "  To try again:         \"$PREFIX/venv/bin/python\" \"$ROOT/scripts/fetch_gpu_pack.py\" --install"
+    echo "  All that was said:    $PREFIX/llama-build.log"
+    echo "  A model server on this machine works as it is."
+    echo
   else
-    case "$(uname -s)" in
-      Darwin) NEEDS="xcode-select --install" ;;
-      *) if command -v apt-get >/dev/null 2>&1; then NEEDS="sudo apt-get install build-essential"
-         elif command -v dnf >/dev/null 2>&1; then NEEDS="sudo dnf install gcc-c++ make"
-         elif command -v pacman >/dev/null 2>&1; then NEEDS="sudo pacman -S base-devel"
-         elif command -v zypper >/dev/null 2>&1; then NEEDS="sudo zypper install gcc-c++ make"
-         else NEEDS="install a C and C++ compiler"; fi ;;
-    esac
-    echo
-    echo "llama.cpp could not be built here, so GGUF model files will not run in process yet."
-    echo "  It needs a C and C++ compiler:  $NEEDS"
-    echo "  Then:                           \"$PREFIX/venv/bin/python\" -m pip install -c '$ROOT/requirements.lock.txt' '$LLAMA'"
-    echo "  What the build said:            $PREFIX/llama-build.log"
-    echo "  Without it: a graphics pack (eli-legal gpu install FILE) is a complete llama.cpp and"
-    echo "  needs no compiler, and a model server on this machine works as it is."
-    echo
+    rm -f "$PREFIX/llama-build.log"
   fi
 fi
 

@@ -44,10 +44,10 @@ HOLD: tuple[str, ...] = tuple(
     f"{name}==6.11.3; sys_platform == 'darwin' and platform_machine == 'x86_64'"
     for name in ("pyside6", "pyside6-addons", "pyside6-essentials", "shiboken6")
 )
-# llama.cpp for Python at the version the graphics packs are built at (packaging/gpu_packs.json):
-# two versions' libraries in one process crash.
+# llama.cpp for Python where there is no ready-made engine (scripts/fetch_gpu_pack.py) and it is
+# compiled: the newest the Python Package Index has with everything ELI Legal asks of it.
 PACKS = json.loads((ROOT / "packaging" / "gpu_packs.json").read_text(encoding="utf-8"))[
-    "llama_cpp_python"
+    "elsewhere"
 ]
 FLOOR = (f"llama-cpp-python=={PACKS}",)
 

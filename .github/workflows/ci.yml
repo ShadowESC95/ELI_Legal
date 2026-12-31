@@ -55,7 +55,7 @@ jobs:
       - run: python -m eli_legal.cli gpu status
 
   # The source installers themselves, run the way a user runs them on a clean machine of each
-  # system: they make their own environment, add llama.cpp at the graphics packs' version, and
+  # system: they make their own environment, add the llama.cpp ELI Legal ships, and
   # what they installed starts. The job above installs the package with pip and never runs them.
   installers:
     strategy:
@@ -84,7 +84,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./install.ps1
-      - name: What was installed runs, with llama.cpp at the packs' version (Linux, macOS)
+      - name: What was installed runs, with its llama.cpp (Linux, macOS)
         if: runner.os != 'Windows'
         run: |
           ~/.local/bin/eli-legal --version
@@ -99,7 +99,7 @@ jobs:
           print("llama.cpp", want, "is installed and loads")
           PY
           QT_QPA_PLATFORM=offscreen ~/.local/opt/eli-legal-src/venv/bin/python -c "from PySide6.QtWidgets import QApplication; QApplication([]); print('window toolkit starts')"
-      - name: What was installed runs, with llama.cpp at the packs' version (Windows)
+      - name: What was installed runs, with its llama.cpp (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |

@@ -5,6 +5,7 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 ## New in this version
 
 - **The Mac apps open on the Macs they are for.** They were built for the build machine's own macOS 15, and an older Mac refused them. They are now built for macOS 14 on Apple silicon and macOS 13.5 on Intel, an older Mac is told so in plain words, and a release is published only once macOS has opened the finished download on both kinds of Mac.
+- **Any graphics card, and tested before it is used.** NVIDIA, AMD, Intel and built-in graphics, and the cards in Macs of both kinds, are used without installing anything. ELI Legal first compares each card's answers with the processor's on your computer; a card that gives other answers is left out and Settings says so. The first use of a model takes up to half a minute longer for this, once.
 - **Scans are read on a Mac.** The app opened from the Finder did not see the Tesseract and Poppler that Homebrew or MacPorts installed; it does now.
 - **An icon of its own.** The ELI ring with LEGAL in it, in the window, the installers, the desktop entries and the web pages.
 - **pypdf 7.4.2,** so a crafted PDF cannot make reading it use up the memory.
@@ -34,13 +35,14 @@ Every one of them includes the desktop application, the server with its browser 
 
 - **These builds are not signed.** Windows SmartScreen and macOS Gatekeeper will warn. On a Mac: open it, click **Done**, then System Settings → Privacy & Security → **Open Anyway**, once. Check your download against `SHA256SUMS` first: `sha256sum -c SHA256SUMS --ignore-missing`.
 - **An installed copy needs a licence key:** one for ELI Legal, or an ELI v3 key that includes it. The terms are in `LICENSE`, shipped with every build.
-- The Linux builds are made on Ubuntu 22.04 and run there and on anything newer. The graphics card is used on Ubuntu 24.04, Debian 13, Fedora 39 or newer (C library 2.38), which the graphics packs need; on an older system a model runs on the processor.
+- The Linux builds are made on Ubuntu 22.04 and run there and on anything newer.
 
 ## What was tested
 
 - **Linux:** the installer was installed, run through the synthetic dispute from filing to an approved, released report, and uninstalled; the AppImage ran the same dispute, and its desktop window was opened on a virtual display and typed into.
 - **Windows:** the program ran the synthetic dispute; the setup program was installed silently, started and uninstalled. The desktop application was not opened by a person.
 - **macOS (Intel and Apple silicon):** every file in the app was checked for the processor and macOS it needs, macOS opened the finished disk image on each kind, and the program ran the synthetic dispute. No person has used it on a Mac yet.
+- **Graphics:** two NVIDIA cards, through Vulkan and through CUDA. No AMD or Intel card has been tried yet, in a PC or in a Mac.
 - The test suite (desktop application, server, browser application, security, the whole lifecycle, the benchmarks) passes on Linux, Windows and macOS.
 - **Licensing:** the trial starting on first use and covering practice matters only (a real matter refused on a trial, in the services and the deployment gate); the trial not restarted by deleting its record or moving the data folder; an ended trial key starting no second trial; a key entered during the trial; the licence window entering a key and activating a purchase by itself, letting the store through the network guard for that request alone, and sending nothing with hard offline on; `eli-legal licence buy`.
 

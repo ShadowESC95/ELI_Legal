@@ -3,7 +3,6 @@ own file says it costs, and a llama.cpp that has shown it can use the card."""
 
 import json
 import os
-import re
 import subprocess
 import sys
 import types
@@ -14,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from eli_legal.adapters.inference import (
+    card_check,
     fit,
     gguf,
     gguf_sizes,
@@ -293,6 +293,10 @@ def no_llama_yet(monkeypatch, tmp_path):
     monkeypatch.setattr(gpu_runtime, "_state", None)
     monkeypatch.setattr(gpu_runtime, "_builtin", None)
     monkeypatch.setattr(gpu_runtime, "_failed", {})
+    monkeypatch.setattr(gpu_runtime, "builtin", lambda: None)
+    for name in ("ELI_ENGINE_WITHOUT", *gpu_runtime._ONLY_CARDS.values()):
+        monkeypatch.setenv(name, "")  # put back after the test, whatever it sets
+        monkeypatch.delenv(name)
     monkeypatch.setenv("ELI_LEGAL_GPU", "auto")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "share"))
@@ -304,7 +308,7 @@ def no_llama_yet(monkeypatch, tmp_path):
         sys.modules.pop(name, None)
 
 
-@pytest.mark.skipif(sys.platform == "darwin", reason="macOS uses the built-in Metal support")
+@pytest.mark.skipif(sys.platform == "darwin", reason="graphics packs are for NVIDIA cards")
 def test_a_graphics_pack_is_switched_on_only_after_it_has_shown_it_can_use_the_card(
     no_llama_yet, monkeypatch
 ):
@@ -319,9 +323,12 @@ def test_a_graphics_pack_is_switched_on_only_after_it_has_shown_it_can_use_the_c
     assert "did not start on this card: it crashed" in refused.notes[0]
 
 
-@pytest.mark.skipif(sys.platform == "darwin", reason="macOS uses the built-in Metal support")
-def test_a_pack_that_passes_is_the_llama_cpp_in_use_and_is_named_with_whose_it_is(no_llama_yet):
+@pytest.mark.skipif(sys.platform == "darwin", reason="graphics packs are for NVIDIA cards")
+def test_a_pack_that_passes_is_the_llama_cpp_in_use_and_is_named_with_whose_it_is(
+    no_llama_yet, monkeypatch
+):
     pack_dir = _pack(no_llama_yet)
+    monkeypatch.setattr(gpu_runtime, "_start", lambda pack, only="": (True, "it answered"))
     module = gpu_runtime.llama()
     assert module is not None and Path(module.__file__).parent == pack_dir.resolve() / "llama_cpp"
     runtime = gpu_runtime.current()
@@ -336,25 +343,89 @@ def test_a_pack_that_passes_is_the_llama_cpp_in_use_and_is_named_with_whose_it_i
 
 
 def test_the_probe_runs_in_a_process_of_its_own_and_fails_a_pack_that_cannot_place_layers(
-    tmp_path,
+    no_llama_yet, tmp_path, monkeypatch, capsys
 ):
     env = os.environ | {"PYTHONPATH": str(SRC), "ELI_LEGAL_HOME": str(tmp_path / "home")}
-
-    def probe(folder: Path) -> subprocess.CompletedProcess:
-        return subprocess.run(
-            [sys.executable, "-m", "eli_legal", "gpu", "probe", str(folder)],
-            capture_output=True,
-            text=True,
-            env=env,
-            timeout=120,
-            check=False,
-        )
-
-    good = probe(_pack(tmp_path / "good"))
-    assert good.returncode == 0 and gpu_runtime.PROBE_OK + " 9.9.9" in good.stdout, good.stderr
-    bad = probe(_pack(tmp_path / "bad", offload=False))
+    bad = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "eli_legal",
+            "gpu",
+            "probe",
+            str(_pack(tmp_path / "x", offload=False)),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+        check=False,
+    )
     assert bad.returncode == 2 and gpu_runtime.PROBE_OK not in bad.stdout
     assert "cannot place layers on a card" in bad.stdout
+
+    good = str(_pack(tmp_path / "good"))
+    monkeypatch.setattr(card_check, "cards", lambda module: ["Vulkan0 A", "Vulkan1 B"])
+    monkeypatch.setattr(card_check, "ask", lambda module, found: _answered(found, wrong=()))
+    assert gpu_runtime.probe(good) == 0
+    said = capsys.readouterr().out
+    assert "graphics cards: 2\n" in said and gpu_runtime.PROBE_OK + " 9.9.9 on Vulkan0 A" in said
+    monkeypatch.setattr(card_check, "ask", lambda module, found: _answered(found, wrong=(1,)))
+    assert gpu_runtime.probe(good) == 3
+    said = capsys.readouterr().out
+    assert (
+        "Vulkan1 B gave other answers than the processor" in said and "Vulkan0 A gave" not in said
+    )
+
+
+def _answered(found: list[str], wrong: tuple[int, ...]) -> list[card_check.Answer]:
+    return [card_check.Answer(c, i not in wrong, 0.99) for i, c in enumerate(found)]
+
+
+def test_a_card_with_other_answers_is_left_out_and_the_right_ones_are_used(
+    no_llama_yet, monkeypatch
+):
+    """Two cards, one of them wrong: the engine built in goes on with the other. With both wrong
+    the model runs on the processor, that card's library is not opened, and it says why."""
+    _pack(no_llama_yet, backend="vulkan")
+    own = gpu_runtime.Pack(no_llama_yet, "vulkan", "9.9.9", gpu_runtime.BUILT_IN)
+    monkeypatch.setattr(gpu_runtime, "builtin", lambda: own)
+    monkeypatch.syspath_prepend(str(no_llama_yet))
+    asked, right = [], {"1"}
+
+    def start(pack, only=""):
+        asked.append(only)
+        return only in right, "graphics cards: 2\nVulkan0 A gave other answers than the processor"
+
+    monkeypatch.setattr(gpu_runtime, "_start", start)
+    runtime = gpu_runtime._activate()
+    assert (
+        runtime.offload and runtime.backend == "vulkan" and runtime.origin == gpu_runtime.BUILT_IN
+    )
+    assert os.environ["GGML_VK_VISIBLE_DEVICES"] == "1" and asked == ["", "0", "1"]
+    monkeypatch.delenv("GGML_VK_VISIBLE_DEVICES")
+    assert gpu_runtime._activate().offload and asked == ["", "0", "1"], "it is asked once"
+    assert os.environ["GGML_VK_VISIBLE_DEVICES"] == "1"
+
+    monkeypatch.delenv("GGML_VK_VISIBLE_DEVICES")
+    gpu_runtime._verified_file().unlink()
+    right.clear()
+    refused = gpu_runtime._activate()
+    assert refused.available and not refused.offload and refused.backend == "cpu"
+    assert os.environ["ELI_ENGINE_WITHOUT"] == "vulkan"
+    assert "is not used: graphics cards: 2\nVulkan0 A gave other answers" in refused.notes[0]
+
+
+def test_the_small_model_tells_right_answers_from_wrong_ones(tmp_path):
+    """With the llama.cpp installed here: the processor agrees with itself, and answers from other
+    weights are further from it than the quantising is."""
+    llama_cpp = pytest.importorskip("llama_cpp")
+    plain = card_check._small_model(tmp_path / "plain.gguf")
+    first, again = (card_check._answers(llama_cpp, plain, None) for _ in range(2))
+    assert card_check._alike(first, again) == pytest.approx(1.0)
+    assert card_check._alike(first, first[::-1]) < 0.9
+    assert card_check._alike(first, first * float("nan")) == -1.0
+    assert card_check.ask(llama_cpp, []) == [], "the quantised model was made and read"
 
 
 def test_a_pack_library_the_system_refuses_is_reported_in_the_system_s_own_words(
@@ -815,38 +886,42 @@ def test_installing_a_graphics_runtime_is_an_administrator_s_recorded_decision(
     assert event["payload"]["file"] == name and len(event["payload"]["sha256"]) == 64
 
 
-def test_the_pack_an_installer_ships_is_the_built_in_llama_cpp_s_version_and_is_checked():
-    """One file names the llama.cpp version; the build pins to it and checks each pack against
-    its checksum. A pack of another version could not be used by an installed copy at all."""
+def test_every_computer_gets_one_engine_of_one_version_checked_by_its_checksum():
+    """One file names the llama.cpp version and its checksums: the builds and the source installers
+    take it from there, for every system and processor ELI Legal is made for."""
     root = Path(__file__).resolve().parents[2]
     packs = json.loads((root / "packaging" / "gpu_packs.json").read_text(encoding="utf-8"))
     version = packs["llama_cpp_python"]
-    for pack in packs["shipped"].values():
-        named = gpu_runtime._WHEEL_NAME.match(pack["file"])
-        assert named and named.group(1) == "vulkan" and named.group(2) == version
-        assert len(pack["sha256"]) == 64 and int(pack["sha256"], 16) >= 0
+    assert {"linux-x86_64", "windows-amd64", "darwin-x86_64", "darwin-arm64"} <= set(
+        packs["engines"]
+    )
+    for engine in packs["engines"].values():
+        assert f"-llama_cpp_python-{version}-py3-none-" in engine["file"]
+        assert len(engine["sha256"]) == 64 and int(engine["sha256"], 16) >= 0
+    assert all(gpu_runtime._WHEEL_NAME.match(name)[2] == version for name in packs["others"])
     workflow = (root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    pinned = r'pip install (?:--python-platform \$\{\{ matrix\.platform \}\} )?-c requirements\.lock\.txt "llama-cpp-python==\$\(python scripts/fetch_gpu_pack\.py --version\)"'
-    assert len(re.findall(pinned, workflow)) == 3 and "llama-cpp-python>=" not in workflow
-    assert workflow.count("- run: python scripts/fetch_gpu_pack.py\n") == 2, "Linux and Windows"
+    assert workflow.count("- run: python scripts/fetch_gpu_pack.py --install\n") == 3
+    assert "llama-cpp-python" not in workflow, "nothing is compiled on a build machine"
     spec = (root / "packaging" / "pyinstaller" / "eli_legal.spec").read_text(encoding="utf-8")
-    assert 'copy_metadata("llama-cpp-python")' in spec and '"gpu-packs"' in spec
+    assert 'copy_metadata("llama-cpp-python")' in spec
     # from the frozen archive the built-in copy would always be the one imported
     assert 'module_collection_mode={"llama_cpp": "py"}' in spec
-    # and with the build machine's C++ runtime inside, no pack's libraries would load at all
-    assert '("libstdc++.so.6", "libgcc_s.so.1")' in spec
+    # and with the build machine's C++ runtime inside, no graphics library would load at all
+    assert '("libstdc++.so.6", "libgcc_s.so.1", "libvulkan.so.1")' in spec
     out = subprocess.run(
         [sys.executable, str(root / "scripts" / "fetch_gpu_pack.py"), "--version"],
         capture_output=True,
         text=True,
         check=True,
     )
-    assert out.stdout.strip() == version
-    # A source installation gets the same version from the same file, and what a pack imports
-    # from Python, so a pack runs where llama.cpp could not be compiled.
+    assert out.stdout.strip() in (version, packs["elsewhere"])
+    # every build writes the notices anew: what is not in the script is not in the program
+    notices = (root / "scripts" / "third_party_notices.py").read_text(encoding="utf-8")
+    assert all(name in notices for name in ("SQLCipher", "OpenSSL", "MoltenVK", "EUR-Lex"))
+    # A source installation gets the same file, and what the engine imports from Python.
     for installer in ("install.sh", "install.ps1"):
         text = (root / installer).read_text(encoding="utf-8")
-        assert "fetch_gpu_pack.py" in text and "llama-cpp-python==" in text, installer
+        assert "fetch_gpu_pack.py" in text and "--install" in text, installer
         assert ",packs]" in text and "llama-cpp-python>=" not in text, installer
     declared = (root / "pyproject.toml").read_text(encoding="utf-8")
     packs_extra = declared.split("\npacks = [", 1)[1].split("]", 1)[0]

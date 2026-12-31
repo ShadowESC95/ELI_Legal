@@ -14,6 +14,7 @@ distribution; an installer must ship them.
 | click | 8.5.0 | BSD-3-Clause |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
 | diskcache | 5.6.3 | Apache Software License |
+| eli-sdk | 1.3.0 | Apache-2.0 |
 | fastapi | 0.142.2 | MIT |
 | h11 | 0.16.0 | MIT License |
 | idna | 3.20 | BSD-3-Clause |
@@ -56,6 +57,14 @@ licence, https://www.zetetic.net/sqlcipher/), through the sqlcipher3-wheels pack
 licence), whose extension module includes SQLite (public domain) and OpenSSL 3 (Apache License
 2.0, https://www.openssl.org/source/license.html). Anyone distributing ELI Legal must keep these
 notices and licence texts with it.
+
+## The engine that runs models
+
+llama.cpp for Python (llama-cpp-python, MIT) is the build published with ELI, unchanged;
+packaging/gpu_packs.json gives each file's name and SHA-256. The licences of llama.cpp and of
+what it compiles in are inside it. On a Mac with an Intel processor it holds MoltenVK
+(Apache-2.0, The Brenwill Workshop Ltd.), which carries Vulkan to the graphics card. Elsewhere
+it uses the computer's own Vulkan loader and graphics driver, which are not shipped.
 
 ## Models
 

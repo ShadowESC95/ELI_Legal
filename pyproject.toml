@@ -43,13 +43,12 @@ gui = [
   "PySide6>=6.6; python_version >= '3.12'",
   "PySide6>=6.6,!=6.12.0; python_version < '3.12'",
 ]
-# Runs GGUF model files in process with llama.cpp, as ELI v2 and v3 do. It is compiled on
-# install where no prebuilt wheel exists, which needs CMake and a C/C++ compiler.
+# Runs GGUF model files in process with llama.cpp from the Python Package Index, compiled on
+# install (CMake and a C/C++ compiler). scripts/fetch_gpu_pack.py --install needs no compiler.
 gguf = [
   "llama-cpp-python>=0.3",
 ]
-# What a graphics pack (a complete llama.cpp for Python) imports from the environment it is
-# loaded into. The source installers add it, so a pack runs where llama.cpp cannot be compiled.
+# What ELI's ready-made llama.cpp for Python, and a graphics pack, import from Python.
 packs = [
   "numpy>=1.20",
   "diskcache>=5.6.1",
