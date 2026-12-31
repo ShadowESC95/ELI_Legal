@@ -33,7 +33,8 @@ $VenvPy = Join-Path $Prefix "venv\Scripts\python.exe"
 & $VenvPy -m pip install --quiet --upgrade pip
 $Extras = if ($NoGui) { "server" } else { "all" }
 Write-Host "Installing ELI Legal and what it needs ..."
-& $VenvPy -m pip install --quiet -c (Join-Path $Root "requirements.lock.txt") "$Root[$Extras,packs]"
+$Sdk = & $VenvPy (Join-Path $Root "scripts\fetch_eli_sdk.py") --address
+& $VenvPy -m pip install --quiet -c (Join-Path $Root "requirements.lock.txt") $Sdk "$Root[$Extras,packs]"
 if ($LASTEXITCODE -ne 0) { throw "installation failed" }
 
 # llama.cpp runs GGUF model files in process: the engine ELI Legal is built and tested with, which

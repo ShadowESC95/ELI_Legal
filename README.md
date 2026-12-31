@@ -109,7 +109,7 @@ From a source checkout (developers):
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e '.[dev,all]'
+pip install "$(python scripts/fetch_eli_sdk.py --address)" -e '.[dev,all,packs]'
 eli-legal demo                      # a synthetic dispute, start to finish, narrated
 ./eli_legal.sh                      # the desktop application
 ```

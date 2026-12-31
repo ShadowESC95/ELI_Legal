@@ -46,9 +46,7 @@ HOLD: tuple[str, ...] = tuple(
 )
 # llama.cpp for Python where there is no ready-made engine (scripts/fetch_gpu_pack.py) and it is
 # compiled: the newest the Python Package Index has with everything ELI Legal asks of it.
-PACKS = json.loads((ROOT / "packaging" / "gpu_packs.json").read_text(encoding="utf-8"))[
-    "elsewhere"
-]
+PACKS = json.loads((ROOT / "packaging" / "gpu_packs.json").read_text(encoding="utf-8"))["elsewhere"]
 FLOOR = (f"llama-cpp-python=={PACKS}",)
 
 
@@ -132,7 +130,7 @@ def make() -> int:
     wheels = os.environ.get("ELI_SDK_WHEELS") or str(Path.home() / "Desktop" / "eli-sdk" / "dist")
     if not Path(wheels).is_dir():
         raise SystemExit(
-            f"eli-sdk is private: set ELI_SDK_WHEELS to the folder with its wheel ({wheels} is not one)"
+            f"eli-sdk is not on PyPI: set ELI_SDK_WHEELS to the folder with its wheel ({wheels} is not one)"
         )
     cmd = [
         uv,

@@ -66,7 +66,8 @@ if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ]; then
   export OPENSSL_DIR="$(brew --prefix openssl@3)" OPENSSL_STATIC=1
 fi
 echo "Installing ELI Legal and what it needs ..."
-"$PREFIX/venv/bin/python" -m pip install --quiet -c "$ROOT/requirements.lock.txt" "$ROOT[$EXTRAS,packs]"
+SDK="$("$PREFIX/venv/bin/python" "$ROOT/scripts/fetch_eli_sdk.py" --address)"
+"$PREFIX/venv/bin/python" -m pip install --quiet -c "$ROOT/requirements.lock.txt" "$SDK" "$ROOT[$EXTRAS,packs]"
 
 # Qt needs a few libraries that belong to the system (OpenGL, X11 and Wayland pieces). A desktop
 # has them; a minimal system does not, and the desktop application would not start. All of them

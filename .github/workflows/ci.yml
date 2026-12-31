@@ -30,9 +30,9 @@ jobs:
       - name: OCR (Tesseract, Poppler)
         if: runner.os == 'Linux'
         run: sudo apt-get install -y tesseract-ocr tesseract-ocr-eng poppler-utils
-      # eli-sdk is private: its wheel is fetched with a read-only token and checked against
+      # eli-sdk's wheel is fetched from its GitHub release with a read-only token and checked against
       # its pinned SHA-256, and every pip install in this job finds it (PIP_FIND_LINKS).
-      - name: eli-sdk, from its private release
+      - name: eli-sdk, from its release
         run: python scripts/fetch_eli_sdk.py "${{ runner.temp }}/wheels"
         env:
           ELI_SDK_TOKEN: ${{ secrets.ELI_SDK_TOKEN }}
@@ -71,12 +71,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "${{ matrix.python }}"
-      # eli-sdk is private: its wheel is fetched with a read-only token and checked against
-      # its pinned SHA-256, and every pip install in this job finds it (PIP_FIND_LINKS).
-      - name: eli-sdk, from its private release
-        run: python scripts/fetch_eli_sdk.py "${{ runner.temp }}/wheels"
-        env:
-          ELI_SDK_TOKEN: ${{ secrets.ELI_SDK_TOKEN }}
       - name: Install from source (Linux, macOS)
         if: runner.os != 'Windows'
         run: PYTHON=python ./install.sh

@@ -1,14 +1,12 @@
-"""Fetch the eli-sdk wheel from its private GitHub release, check it, and point pip at it.
+"""Where the eli-sdk wheel comes from: it is on GitHub, not on the Python Package Index.
 
-eli-sdk is kept private, so its release files cannot be downloaded by address. A build (CI or a
-release) runs this before installing: it asks the GitHub API for the release asset with a
-read-only token (ELI_SDK_TOKEN, a fine-grained token with Contents: read on eli-sdk only), checks
-the file against the SHA-256 pinned here, puts it in the folder given, and, under GitHub Actions,
-sets PIP_FIND_LINKS for the rest of the job so every ``pip install`` finds it there.
+    python scripts/fetch_eli_sdk.py --address   print its address with its SHA-256, which
+                                                ``pip install`` takes and checks (the installers)
+    python scripts/fetch_eli_sdk.py <folder>    fetch it with a token, for a build
 
-A machine that already has eli-sdk installed (a developer's environment) needs none of this.
-
-    python scripts/fetch_eli_sdk.py <folder>
+A build asks the GitHub API with ELI_SDK_TOKEN (a fine-grained token with Contents: read on eli-sdk
+only), checks the file, puts it in the folder and, under GitHub Actions, sets PIP_FIND_LINKS for the
+rest of the job so every ``pip install`` finds it there.
 """
 
 from __future__ import annotations
@@ -62,6 +60,9 @@ def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2
+    if argv[1] == "--address":
+        print(f"https://github.com/{REPO}/releases/download/{TAG}/{WHEEL}#sha256={SHA256}")
+        return 0
     token = os.environ.get("ELI_SDK_TOKEN", "").strip()
     if not token:
         print(
