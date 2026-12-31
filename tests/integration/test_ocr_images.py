@@ -38,11 +38,13 @@ def _holds(sv, mid, rid, document_id):
 def test_a_program_installed_with_homebrew_is_found_by_an_app_opened_from_the_finder(tmp_path):
     """The Finder gives an app a PATH without Homebrew, where the manual says to install both."""
     name = "a_reader_only_homebrew_has"
-    program = tmp_path / (name + (".cmd" if os.name == "nt" else ""))
+    folder = tmp_path / "homebrew"  # not the current folder, where Windows looks too
+    folder.mkdir()
+    program = folder / (name + (".cmd" if os.name == "nt" else ""))
     program.write_text("#!/bin/sh\n")
     program.chmod(0o755)
     assert find_program(name) is None, "it is not on the PATH"
-    assert Path(find_program(name, [str(tmp_path)]) or "").stem == name
+    assert Path(find_program(name, [str(folder)]) or "").stem == name
     assert "/opt/homebrew/bin" in program_folders("darwin") and not program_folders("linux")
 
 
