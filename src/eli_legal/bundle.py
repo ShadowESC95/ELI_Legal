@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from eli_legal import __version__
+from eli_legal.paths import eli_folders
 
 CONTRACT = 1
 _ICON = Path(__file__).resolve().parent / "gui" / "assets" / "eli_legal_256.png"
@@ -92,14 +93,8 @@ def own_command() -> list[str]:
 
 
 def v3_bundle_dirs() -> list[Path]:
-    """The folders ELI v3 looks in for separately installed bundles."""
-    if os.name == "nt":
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Application Support"
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    out = [base / "ELI_v3" / "bundles"]
+    """The folders ELI looks in for separately installed bundles: one for every ELI from v3 on."""
+    out = [folder / "bundles" for folder in eli_folders()]
     if os.environ.get("ELI_DATA_DIR"):
         out.append(Path(os.environ["ELI_DATA_DIR"]) / "bundles")
     return out
@@ -107,12 +102,13 @@ def v3_bundle_dirs() -> list[Path]:
 
 def register(target: Path | None = None) -> Path:
     """Tell ELI v3 where this copy is, so it can offer to open it. Writes one small file."""
-    folder = target or v3_bundle_dirs()[0]
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / "legal.json"
     record = {**describe(), "command": own_command(), "launch": ""}
-    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    return path
+    written = []
+    for folder in [target] if target else [folder / "bundles" for folder in eli_folders()]:
+        folder.mkdir(parents=True, exist_ok=True)
+        written.append(folder / "legal.json")
+        written[-1].write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    return written[0]
 
 
 def _version_key(text: str) -> tuple[int, ...]:
@@ -135,10 +131,14 @@ def refresh_registration(target: Path | None = None) -> Path | None:
     """
     if target is None and (not installed_copy() or os.environ.get("ELI_LEGAL_MODE") == "eli_v3"):
         return None  # a source checkout, or ELI v3's own process hosting ELI Legal
+    written = [_refresh(folder) for folder in ([target] if target else [f / "bundles" for f in eli_folders()])]
+    return next((path for path in written if path), None)
+
+
+def _refresh(folder: Path) -> Path | None:
     try:
-        folder = target or v3_bundle_dirs()[0]
-        if target is None and not folder.parent.is_dir():
-            return None  # ELI v3 is not on this machine
+        if not folder.parent.is_dir():
+            return None  # ELI is not on this machine
         path = folder / "legal.json"
         if path.is_file():
             held = json.loads(path.read_text(encoding="utf-8"))

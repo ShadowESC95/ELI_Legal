@@ -40,7 +40,7 @@ from typing import Any
 
 from eli_legal.adapters.inference import card_check, hardware
 from eli_legal.domain.errors import InvalidInput
-from eli_legal.paths import data_roots, runtime_dir
+from eli_legal.paths import data_roots, eli_folders, runtime_dir
 
 log = logging.getLogger(__name__)
 
@@ -144,8 +144,8 @@ def installed() -> list[Pack]:
     places: list[tuple[str, Path]] = [("ELI Legal", own_dir())]
     if os.environ.get("ELI_V3_ROOT"):
         places.append(("ELI v3", Path(os.environ["ELI_V3_ROOT"]) / "runtime" / "gpu"))
-    for app, origin in (("ELI_v3", "ELI v3"), ("ELI_v2", "ELI v2")):
-        places += [(origin, root / "runtime" / "gpu") for root in data_roots(app)]
+    places += [(f"ELI v{root.name[5:]}", root / "runtime" / "gpu") for root in eli_folders()]
+    places += [("ELI v2", root / "runtime" / "gpu") for root in data_roots("ELI_v2")]
     found: dict[Path, Pack] = {}
     for origin, path in places:
         pack = _pack_at(path, origin) if path.is_dir() else None

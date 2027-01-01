@@ -287,3 +287,18 @@ def test_an_uninstaller_removes_only_the_record_of_its_own_copy(tmp_path, monkey
     assert bundle.unregister(tmp_path / "bundles", this_copy=True) == [] and path.exists()
     bundle.register(tmp_path / "bundles")
     assert bundle.unregister(tmp_path / "bundles", this_copy=True) == [path]
+
+
+def test_every_eli_from_v3_on_is_told_of_this_copy_and_v2_is_not(tmp_path):
+    from eli_legal import bundle
+    from eli_legal.paths import eli_folders
+
+    base = bundle.v3_bundle_dirs()[0].parents[1]
+    assert str(base).startswith(str(tmp_path))
+    for name in ("ELI_v2", "ELI_v3", "ELI_v4", "ELI_v10", "ELI_Legal"):
+        (base / name).mkdir(parents=True)
+    assert [folder.name for folder in eli_folders()] == ["ELI_v10", "ELI_v4", "ELI_v3"]
+    bundle.register()
+    held = {p.name for p in base.iterdir() if (p / "bundles" / "legal.json").is_file()}
+    assert held == {"ELI_v10", "ELI_v4", "ELI_v3"}
+    assert len(bundle.unregister()) == 3

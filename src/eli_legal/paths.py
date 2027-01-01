@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import sys
 from collections.abc import Sequence
@@ -30,6 +31,22 @@ def data_roots(app: str) -> list[Path]:
         return [home / "Library" / "Application Support" / app]
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
     return [data / app, data / app.lower()]
+
+
+_ELI = re.compile(r"eli_v(\d+)", re.I)
+
+
+def is_eli(name: object) -> bool:
+    """Whether a product or folder name is an ELI these add-ons work with: v3 or any after it."""
+    found = _ELI.fullmatch(str(name or ""))
+    return bool(found) and int(found.group(1)) >= 3  # type: ignore[union-attr]
+
+
+def eli_folders() -> list[Path]:
+    """The per-user folder of every such ELI on this machine, the newest first; v3's when there is none."""
+    usual = data_roots("ELI_v3")
+    there = [p for p in usual[0].parent.glob("*") if is_eli(p.name) and p.is_dir()]
+    return sorted(there, key=lambda p: -int(p.name[5:])) or usual
 
 
 def program_folders(system: str = sys.platform) -> tuple[str, ...]:
