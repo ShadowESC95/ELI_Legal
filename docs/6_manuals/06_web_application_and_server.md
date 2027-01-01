@@ -1,7 +1,7 @@
 # Web application and server
 
-The server lets people use ELI Legal from a browser, with the same sixteen pages as the desktop
-application and the same rules. It also offers an API for programs.
+The server lets people use ELI Legal from a browser, with the same pages as the desktop
+application (except training a model) and the same rules. It also offers an API for programs.
 
 ## One machine does the work
 

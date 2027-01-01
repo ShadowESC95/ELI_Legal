@@ -1,7 +1,7 @@
 # Architecture
 
 ```text
- CLI            HTTP API            ELI v3 (edition pack)
+ CLI      desktop application      HTTP API and browser
    \               |                 /
     +--------- application services ---------+      the only thing a front end calls
                       |
@@ -9,10 +9,10 @@
                       |
      legal modules  ·  governance (gates, holds, completeness)
                       |
-   store (SQLite) · evidence vault · audit ledger · network guard · sources · inference
+   store (SQLCipher) · evidence vault · audit ledger · network guard · sources · inference
 ```
 
-**One rule set, three front ends.** The CLI, the API and the ELI v3 capabilities all call the
+**One rule set, three front ends.** The CLI, the desktop application and the API all call the
 same services, so access control, gates and audit behave identically whichever is used.
 
 **The findings are the product; prose is rendered from them.** A model never writes a finding. It

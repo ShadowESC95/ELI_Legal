@@ -128,9 +128,10 @@ days by default). Refresh the corpus at least that often, or users will see ever
 Optional. Without one the system does everything except draft arguments and summarise chat
 answers.
 
-- It must run on the same machine and speak the OpenAI-compatible API (Ollama and llama.cpp do).
-  A model on any other machine is refused.
-- Set it in Settings, Model, or with `ELI_LEGAL_INFERENCE=openai_compat`,
+- It runs on the same machine: a GGUF file, which ELI Legal runs itself, or a server that speaks
+  the OpenAI-compatible API (Ollama, for example). A model on any other machine is refused. See
+  [Models](12_models.md).
+- Choose it in Settings, Model. A server can also be set with `ELI_LEGAL_INFERENCE=openai_compat`,
   `ELI_LEGAL_INFERENCE_URL` and `ELI_LEGAL_INFERENCE_MODEL` in `.env` in the data folder.
 - A second, different model can be named as verifier. The same model cannot check itself.
 - Changing the model is a recorded decision. Monitoring then flags the change: complete a change

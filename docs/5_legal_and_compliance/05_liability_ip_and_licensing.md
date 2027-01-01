@@ -7,7 +7,8 @@ Not legal advice. This is where the commercial and property questions are collec
 ELI Legal is proprietary commercial software. `LICENSE`, shipped with every build, reserves all
 rights and grants a licence only under the ELI End User Licence Agreement and the ELI Legal Product
 Schedule: a licence to ELI Legal bought on its own, or an ELI v3 licence that includes it. An
-installed copy checks for a licence key offline when it starts.
+installed copy checks for a licence key offline when it starts, and runs for seven days without one
+for practice matters only.
 
 The options that were weighed:
 
@@ -52,8 +53,9 @@ severe incidents applies from 11 September 2026; the main obligations from 11 De
 Software supplied free and not monetised is largely outside it. A high-risk AI system that meets
 it is treated as meeting the AI Act's cybersecurity requirement.
 
-State of play here: security controls and a component list exist. A vulnerability-disclosure
-contact, a handling process and a support-period commitment do not.
+State of play here: security controls, a machine-readable bill of materials with each release, a
+private way to report a weakness and the times for handling it (`SECURITY.md`) exist. A declared
+support period does not.
 
 ## 4. Rights in legal sources
 

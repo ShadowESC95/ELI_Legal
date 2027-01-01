@@ -42,7 +42,7 @@ reviewed by qualified counsel before you rely on them or deploy the system.
 |---|---|
 | [01 Architecture](3_architecture/01_architecture.md) | Layers, the workflow, where each control lives |
 | [02 Data model](3_architecture/02_data_model.md) | Records and how they relate |
-| [03 ELI v3 integration](3_architecture/03_eli_v3_integration.md) | Loading ELI Legal into ELI v3 as an edition |
+| [03 ELI v3 integration](3_architecture/03_eli_v3_integration.md) | How ELI v3 finds and opens ELI Legal, and what it is given |
 | [04 Source connector standard](3_architecture/04_source_connector_standard.md) | What a legal-source connector must do |
 | [05 Jurisdiction packs](3_architecture/05_jurisdiction_packs.md) | How legal systems are described as data |
 | [06 API reference](3_architecture/06_api_reference.md) | Every server operation (generated from the code) |

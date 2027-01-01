@@ -286,7 +286,7 @@ eli-legal training examples [--status candidate] [--full]
 eli-legal training decide EXAMPLE approve|correct|reject [--reason "…"] [--answer-file a.json]
 eli-legal training machine                                           # technical officer
 eli-legal training setup
-eli-legal training train --name "Firm model 1" --base /models/Qwen2.5-3B-Instruct \
+eli-legal training train --name "Firm model 1" --base /models/Qwen2.5-1.5B-Instruct \
                          [--recipe light|standard|thorough] [--four-bit] [--quantize q4_k_m] [--wait]
 eli-legal training evaluate MODEL
 eli-legal training show MODEL                                        # checks and datasheet

@@ -7,11 +7,11 @@ matter. They are grouped by who has to ask. Each has a note of what the answer c
 
 | # | Question | Why it matters |
 |---|---|---|
-| P1 | Under what licence is the software offered, and what do the customer terms say about intended purpose, prohibited uses, liability, support and security updates? | Nothing can lawfully be distributed without one |
+| P1 | Do the licence and the customer terms (`LICENSE`) say what they must about intended purpose, prohibited uses, liability, support and security updates? | Nothing can lawfully be distributed without one |
 | P2 | Is the system high-risk under Annex III point 8(a) for each profile, or can Article 6(3) be relied on for any of them? | Decides the whole provider workload under the AI Act |
 | P3 | Who is the "provider" in law: an individual, a company? Is an authorised representative needed? | Duties and liability attach to that person |
 | P4 | What is the plan and timetable for the quality management system, Annex IV documentation, conformity assessment, declaration and registration? | Required before the high-risk obligations apply |
-| P5 | Does offering it as an ELI v3 edition, or letting a customer rebrand it, change who the provider is (Article 25)? | Could shift duties to or from the customer |
+| P5 | Does offering it with ELI v3, or letting a customer rebrand it, change who the provider is (Article 25)? | Could shift duties to or from the customer |
 | P6 | Does the Cyber Resilience Act apply, in which class, and what support period will be declared? | Reporting duties started in September 2026 |
 | P7 | Is the Qt licence position satisfied by the installers as built, or is a commercial Qt licence the safer course? | Affects how installers may be packaged |
 | P8 | Is the name free to use and register as a trade mark? | Before any marketing spend |

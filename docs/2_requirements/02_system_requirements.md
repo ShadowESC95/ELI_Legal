@@ -5,8 +5,8 @@
 | System | Packaged installer | From source |
 |---|---|---|
 | Linux x86-64 (developed and tested on a current Ubuntu) | Built and tested | Tested |
-| Windows 10 / 11, x64 | Built by the release workflow, which installs, starts and uninstalls it; **not yet used by a person** | The test suite passes; not otherwise tried |
-| macOS 13.5 or newer on Intel, 14 or newer on Apple silicon | Built by the release workflow, which runs the synthetic dispute with it; **not yet used by a person** | The test suite passes; not otherwise tried |
+| Windows 10 / 11, x64 | Built by the release workflow, which installs, starts and uninstalls it; **not yet used by a person** | Installed, tested and removed by the tests on every change |
+| macOS 13.5 or newer on Intel, 14 or newer on Apple silicon | Built by the release workflow, which runs the synthetic dispute with it; **not yet used by a person** | Installed, tested and removed by the tests on every change |
 
 A packaged Linux build runs on the system it was built on and newer ones, not older. Release
 builds are made on Ubuntu 22.04 so that they run there and on anything later.
@@ -29,7 +29,7 @@ Without a model the system does everything except draft arguments and summarise 
 | Packaged installer | Nothing else. Python and Qt are included |
 | From source | Python 3.10 or newer |
 | Desktop application on Linux | A graphical session, and the libraries `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libxcb-cursor0` |
-| A model (optional) | Any server on the same machine that speaks the OpenAI-compatible API, such as Ollama or llama.cpp |
+| A model (optional) | A GGUF file, which ELI Legal runs itself; or any server on the same machine that speaks the OpenAI-compatible API, such as Ollama |
 | Browser, for the web application | A current Chrome, Edge, Firefox or Safari. JavaScript on. Nothing is loaded from any other site |
 
 ## Network

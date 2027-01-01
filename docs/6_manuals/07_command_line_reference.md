@@ -80,6 +80,7 @@ AppImage), see the [command-line guide](14_command_line_guide.md).
 | `eli-legal incident report <matter> <incident> --reportable --reason --kind --reported-on --reference` | decide whether a serious incident is reportable (Art. 73) |
 | `eli-legal training` | train the organisation's own model, step by step |
 | `eli-legal training status` | the policy, the examples and the models |
+| `eli-legal training get-uv <folder>` | fetch uv into FOLDER (the plan's step on a machine with no Python 3.10-3.12) |
 | `eli-legal training policy --off --mode --scope --acknowledge-cross-matter --dpia --legal-basis --acknowledge-provider --keep --keep-reason --max-matter-share --min-examples --heldout-percent` | the compliance officer's training policy |
 | `eli-legal training allow <matter> --basis --consent --stop` | a matter's lead: allow its approved work to teach, or stop it |
 | `eli-legal training build` | take examples from approved runs |

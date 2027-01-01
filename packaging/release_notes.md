@@ -34,7 +34,7 @@ Every one of them includes the desktop application, the server with its browser 
 ## Before you run it
 
 - **These builds are not signed.** Windows SmartScreen and macOS Gatekeeper will warn. On a Mac: open it, click **Done**, then System Settings → Privacy & Security → **Open Anyway**, once. Check your download against `SHA256SUMS` first: `sha256sum -c SHA256SUMS --ignore-missing`.
-- **An installed copy needs a licence key:** one for ELI Legal, or an ELI v3 key that includes it. The terms are in `LICENSE`, shipped with every build.
+- **Seven days without a licence key,** from the first use, for practice matters only. After that, and for any real matter, it needs a key: one for ELI Legal, or an ELI v3 key that includes it. The terms are in `LICENSE`, shipped with every build.
 - The Linux builds are made on Ubuntu 22.04 and run there and on anything newer.
 
 ## What was tested

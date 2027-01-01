@@ -34,6 +34,8 @@ address.
 data. The software supports minimisation, access control and deletion; lawful basis, records of
 processing, impact assessment and data-subject rights are for the controller.
 
-**Model training.** Matter data is never used to train or fine-tune a model. Fine-tuning on case
-material would put privileged content into weights that cannot be isolated by matter or deleted at
-matter close.
+**Model training.** Off by default. Matter data trains a model only where the compliance officer
+has switched training on with its legal basis and impact assessment, and then only from approved
+work, by default of practice matters. What a model learns cannot be taken out of its weights, which
+is why each step is a named person's decision: see
+[Training your own model](../6_manuals/15_training_your_own_model.md).

@@ -38,7 +38,8 @@ desktop application; with arguments it is the command line and server.
   or block. Signing needs the publisher's own certificates: see the variables named at the top of
   `windows/build.ps1` and `macos/build.sh`.
 - **A licence.** `LICENSE` (the ELI End User Licence Agreement and the ELI Legal Product Schedule)
-  is included in every build. An installed copy asks for a licence key on first start.
+  is included in every build. An installed copy runs for seven days without a licence key,
+  for practice matters only.
 - **Third-party licences.** `scripts/third_party_notices.py` regenerates
   `THIRD_PARTY_NOTICES.md` from the build environment at every build. Qt and PySide6 are LGPL-3.0:
   they are shipped as separate, replaceable library files and must stay that way.

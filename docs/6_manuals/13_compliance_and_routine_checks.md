@@ -50,6 +50,12 @@ controls) and what your organisation has recorded.
 | OA-20 | Lawful basis and records of processing | A statement | yearly |
 | OA-21 | Data governance | A statement | yearly |
 | OA-22 | Assess each change before use | The change-assessment form (from `change_assessment.md`) | 180 days |
+| OA-23 | Rule out uses that assess people | A statement | yearly |
+| OA-24 | Have accessibility audited | A statement | yearly |
+| OA-25 | Explain the system's part in a decision, on request | A statement | yearly |
+| OA-26 | Keep Cyber Resilience Act reporting ready | A statement | yearly |
+| OA-27 | State the support period and keep security updates | A statement | yearly |
+| OA-28 | Before training the model on real cases: assess, decide the basis, take on the provider's duties | A statement | yearly |
 
 Any action may instead be recorded as **not applying**, with the reason (an authorised
 representative, for example, only for a provider outside the Union).

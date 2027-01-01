@@ -49,8 +49,8 @@ record, moving the data folder or setting the clock back does not start a new tr
    then **Run anyway** (after checking the fingerprint).
 2. It installs for you, with no administrator rights. Tick *Add the eli-legal command to PATH* if
    you want to type `eli-legal` in any terminal.
-3. Start **ELI Legal** from the Start menu (or the desktop shortcut). The first time it asks for
-   the licence key and then for the first administrator.
+3. Start **ELI Legal** from the Start menu (or the desktop shortcut). The first time it creates
+   its keys and asks for the first administrator; a licence key can be entered then or later.
 
 The Start menu also has **ELI Legal command line**: a Command Prompt opened in the program's
 folder, where `eli-legal <command>` works (see [the command line on each system](#the-command-line-on-each-system)).
@@ -65,7 +65,8 @@ Remove it from Settings → Apps → Installed apps. Your data is kept.
    click **Done**, then System Settings → Privacy & Security → **Open Anyway** (on macOS 14 and
    earlier, right-click it and choose **Open** does the same). If it still refuses, in Terminal:
    `xattr -dr com.apple.quarantine "/Applications/ELI Legal.app"`.
-3. It asks for the licence key and then for the first administrator.
+3. The first time it creates its keys and asks for the first administrator; a licence key can be
+   entered then or later.
 
 The command line is inside the application: `"/Applications/ELI Legal.app/Contents/MacOS/eli-legal"`.
 
@@ -222,11 +223,9 @@ command line and server only. `--uninstall` removes it and keeps your data. On a
 needs Homebrew (https://brew.sh): cryptography publishes no ready-made build for Intel Macs, so the
 installer compiles it, with Rust and OpenSSL from Homebrew, as the release build does.
 
-ELI Legal needs eli-sdk 1.2.1, which is not published. A licensee installing from source gets
-its wheel with their licence and points pip at its folder first:
-`PIP_FIND_LINKS=/path/to/folder ./install.sh` (on Windows, set `$env:PIP_FIND_LINKS` before
-running `install.ps1`). The ready-made installers above include it, and SQLCipher, which encrypts
-the databases.
+ELI Legal needs eli-sdk, which is published on GitHub and not on PyPI. The installer fetches the
+version it needs itself. The ready-made installers above include it, and SQLCipher, which
+encrypts the databases.
 
 The installer also adds llama.cpp, which runs GGUF model files in process: the file ELI publishes
 for this kind of computer, checked against its checksum, which needs no compiler and uses any
@@ -235,7 +234,8 @@ and needs a C and C++ compiler. If that fails the installation still completes, 
 says what went wrong and the one command to run afterwards; a model server on the machine works
 without it. `--no-models` (`-NoModels` on Windows) leaves llama.cpp out.
 
-For development instead: `python -m venv .venv && . .venv/bin/activate && pip install -e '.[dev,all]'`.
+For development instead: `python -m venv .venv && . .venv/bin/activate &&
+pip install "$(python scripts/fetch_eli_sdk.py --address)" -e '.[dev,all]'`.
 **A development checkout keeps its own data beside the code**, in `./data` and `./secrets` of the
 folder you run it from: not your installed copy's data, and with its own accounts. Its
 `eli-legal serve` refuses to serve that test data while an installed copy's data exists on the

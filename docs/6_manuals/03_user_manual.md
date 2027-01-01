@@ -234,12 +234,12 @@ your usual means.
 - Do not use any AI tool to produce the substance of an affidavit or witness statement.
 - The memorandum is privileged. Keep it within the team.
 
-## Using Chat
+## Asking about the case
 
-Ask a factual question about the matter. The answer is the passages themselves, each labelled
+On **Ask about the case**, ask a factual question about the matter. The answer is the passages themselves, each labelled
 with where it comes from and whether it may be relied on. With a model you can ask for a short
 summary; every sentence is tied to its sources and any sentence that cannot be is dropped.
-Questions about who should win are declined. Nothing can be decided from Chat, and the
+Questions about who should win are declined. Nothing can be decided here, and the
 conversation is not kept.
 
 ## When something looks wrong

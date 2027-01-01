@@ -19,7 +19,7 @@
 | `eli-legal: command not found` | The program is not on your `PATH`, or you used the AppImage or macOS app | Use the full name: the AppImage file (`./ELI_Legal-<v>-linux-x86_64.AppImage <command>`), `"/Applications/ELI Legal.app/Contents/MacOS/eli-legal"` on macOS, *ELI Legal command line* on Windows; after the `.run` installer add `~/.local/bin` to `PATH`. See [Using the command line](14_command_line_guide.md) |
 | Windows says "Windows protected your PC" | The build is unsigned | Check the file against `SHA256SUMS`, then *More info*, *Run anyway* |
 | macOS says the application "cannot be opened" | The build is unsigned | Click *Done*, then System Settings → Privacy & Security → *Open Anyway*; or `xattr -dr com.apple.quarantine "/Applications/ELI Legal.app"` |
-| It asks for a licence key | An installed copy needs one | Paste an ELI Legal key, or an ELI v3 key that includes it; or `eli-legal licence activate <key>` |
+| It asks for a licence key | The seven-day trial is over, or a real matter is being opened | Paste an ELI Legal key, or an ELI v3 key that includes it; or `eli-legal licence activate <key>` |
 | "the database key (…) is missing, and … cannot be opened without it", or "… could not be opened with its key" | `secrets/database.key` is missing or wrong (a restore without `secrets/`, another Windows account) | Put back the key saved with `eli-legal database-key --out`, as `secrets/database.key`. Without it the databases cannot be opened |
 | "the program does not run on this system" from the installer | The build needs a newer system library than this machine has | Use a build made for an older system, or install from source |
 

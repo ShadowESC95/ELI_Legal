@@ -1,6 +1,8 @@
 # Decision log
 
-**D-01 Separate product, loadable by ELI v3 as an edition.** No dependency on ELI to run.
+**D-01 Separate product, which ELI v3 can open.** No dependency on ELI to run. First shaped as an
+ELI v3 edition; ELI v3 now opens products as bundles, and its edition registry calls no policy of
+ours, so nothing is installed into it.
 
 **D-02 Holds are state, not prose.** A failure creates a hold record the workflow consumes.
 

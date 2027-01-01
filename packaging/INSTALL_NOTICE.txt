@@ -26,7 +26,8 @@ Where your data is kept
 Starting it
   The desktop application: your applications menu (ELI Legal), or
   "eli-legal-gui". The command line and the server: "eli-legal --help",
-  "eli-legal serve". On first start it asks for a licence key.
+  "eli-legal serve". It runs for seven days without a licence key, for
+  practice matters only; enter a key at any time.
 
 Before using it on a real matter
   Read docs/README.md, in particular the legal and compliance folder. This

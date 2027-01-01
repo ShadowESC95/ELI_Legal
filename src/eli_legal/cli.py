@@ -1508,8 +1508,9 @@ def cmd_edition(args: argparse.Namespace) -> int:
         for path in edition.install_into_eli(args.eli_root, force=args.force):
             print(f"wrote {path}")
     else:
-        for line in edition.verify_against_eli(args.eli_root):
-            print(line)
+        lines = edition.verify_against_eli(args.eli_root)
+        print("\n".join(lines))
+        return 1 if any(line.startswith("FAIL") for line in lines) else 0
     return 0
 
 

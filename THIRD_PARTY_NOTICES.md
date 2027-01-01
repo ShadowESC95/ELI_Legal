@@ -7,38 +7,40 @@ distribution; an installer must ship them.
 
 | Component | Version | Licence it declares |
 |---|---|---|
-| annotated-doc | 0.0.5 | MIT |
+| annotated-doc | 0.0.7 | MIT |
 | annotated-types | 0.8.0 | MIT |
-| anyio | 4.15.1 | MIT |
+| anyio | 4.16.0 | MIT |
 | cffi | 2.1.1 | MIT-0 |
-| click | 8.5.0 | BSD-3-Clause |
+| click | 8.5.1 | BSD-3-Clause |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
 | diskcache | 5.6.3 | Apache Software License |
 | eli-sdk | 1.3.0 | Apache-2.0 |
-| fastapi | 0.142.2 | MIT |
+| fastapi | 0.165.0 | MIT |
 | h11 | 0.16.0 | MIT License |
 | idna | 3.20 | BSD-3-Clause |
 | Jinja2 | 3.1.6 | BSD License |
-| llama_cpp_python | 0.3.36 | MIT |
+| llama_cpp_python | 0.3.38.4 | MIT |
 | MarkupSafe | 3.0.4 | BSD-3-Clause |
-| numpy | 2.5.3 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
-| opentelemetry-api | 1.45.0 | Apache-2.0 |
-| pycparser | 3.0 | BSD-3-Clause |
-| pydantic | 2.13.5 | MIT |
-| pydantic_core | 2.46.5 | MIT |
-| pydantic-settings | 2.15.0 | MIT |
-| pypdf | 6.19.0 | BSD-3-Clause |
-| PySide6 | 6.11.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
-| PySide6_Addons | 6.11.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
-| PySide6_Essentials | 6.11.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| opentelemetry-api | 1.45.2 | Apache-2.0 |
+| pycparser | 3.12 | BSD-3-Clause |
+| pydantic | 2.14.4 | MIT |
+| pydantic_core | 2.50.5 | MIT |
+| pydantic-settings | 2.16.3 | MIT |
+| pypdf | 7.4.2 | BSD-3-Clause |
+| PySide6 | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| PySide6_Addons | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| PySide6_Essentials | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| PySide6_Pdf | 6.12.0.140 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| PySide6_WebEngine | 6.12.0.140 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
 | python-dotenv | 1.2.4 | BSD-3-Clause |
-| shiboken6 | 6.11.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| shiboken6 | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
 | sqlcipher3-wheels | 0.5.7 | zlib/libpng |
-| starlette | 1.7.0 | BSD-3-Clause |
+| starlette | 1.10.0 | BSD-3-Clause |
 | typing_extensions | 4.16.0 | PSF-2.0 |
-| typing-inspection | 0.4.4 | MIT |
-| uvicorn | 0.54.0 | BSD-3-Clause |
-| Python | 3.14.4 | PSF-2.0 |
+| typing-inspection | 0.4.5 | MIT |
+| uvicorn | 0.55.0 | BSD-3-Clause |
+| Python | 3.12.12 | PSF-2.0 |
 
 ## Qt and PySide6
 

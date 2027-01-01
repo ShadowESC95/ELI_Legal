@@ -98,8 +98,8 @@ Status: **met** means implemented and tested. **Partly** and **not met** say wha
 | IN-02 | Program and data kept apart; uninstalling never removes data | Met |
 | IN-03 | An installer whose integrity can be checked before it runs | Met (`--verify`, `SHA256SUMS`); builds are **not signed** |
 | IN-04 | Nothing starts by itself: no service, port or network call | Met |
-| IN-05 | Installable from source wherever Python 3.10 runs | Met on Linux; scripted and untested on Windows |
-| IN-06 | Runs with no ELI installed, and loads into ELI v3 as an edition | Met (DG-01.14); the v3 loader change is proposed, not applied |
+| IN-05 | Installable from source wherever Python 3.10 runs | Met: the source installers run on Linux, macOS and Windows in the tests on every change |
+| IN-06 | Runs with no ELI installed, and opens from ELI v3 as a bundle | Met (DG-01.14) |
 
 ## 7. Quality
 

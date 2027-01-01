@@ -13,7 +13,7 @@ result is never by itself a verified proposition.
 
 ## The local corpus connector
 
-The one connector shipped reads a corpus you load: `eli-legal source import <source> <dir>`.
+This connector reads a corpus you load: `eli-legal source import <source> <dir>`.
 Each authority is a JSON file:
 
 ```json

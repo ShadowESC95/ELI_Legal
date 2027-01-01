@@ -1,8 +1,8 @@
-"""ELI Legal as an ELI edition pack.
+"""ELI Legal as an ELI edition pack, for a host whose edition registry calls policy hooks.
 
-ELI is one shared core plus domain editions that overlay it. An edition is a manifest, three
-policy hooks, and the capabilities it adds. This package is ELI Legal in exactly that shape, so
-ELI can load it without ELI Legal being forked into ELI's tree:
+ELI v3 no longer does: it opens ELI Legal as a bundle (``eli_legal.bundle``), a window of its own,
+and its edition folder only names the files to look for. ``takes_policy_hooks`` tells the two
+apart. For a host that does, this package is:
 
 * ``manifest.json``            — the edition manifest, in ELI's schema;
 * ``policy``                   — ``system_prompt_addendum``, ``output_disclaimer``,
@@ -11,8 +11,6 @@ ELI can load it without ELI Legal being forked into ELI's tree:
 * ``register(host, entitled)`` — the activation entry point, advertised to ELI through the
                                  ``eli.editions`` entry-point group.
 
-The same shape is the template for any further edition (finance, healthcare, VR): its own
-package, its own store and rules, the same four things exposed to the core.
 """
 
 from __future__ import annotations
@@ -158,13 +156,25 @@ def _editions_dir(eli_root: str | Path) -> Path:
     return directory
 
 
+def takes_policy_hooks(eli_root: str | Path) -> bool:
+    """Whether this ELI's edition registry calls an edition's policy module."""
+    loader = _editions_dir(eli_root) / "__init__.py"
+    return "policy_module" in loader.read_text(encoding="utf-8")
+
+
 def install_into_eli(eli_root: str | Path, *, force: bool = False) -> list[Path]:
     """Point an ELI checkout's ``legal`` edition at this package.
 
     Writes three small files into ``<eli>/eli/editions/legal/``: the manifest, and two shims
     that forward to this package. Existing files are refused unless ``force`` is given, in
-    which case they are first copied into a dated backup directory beside them.
+    which case they are first copied into a dated backup directory beside them. An ELI that opens
+    products as bundles is left alone: its own ``legal`` manifest is how it finds ELI Legal.
     """
+    if not takes_policy_hooks(eli_root):
+        raise EliLegalError(
+            "this ELI opens ELI Legal as a bundle; nothing is installed into it. Run "
+            "'eli-legal bundle register' instead"
+        )
     target = _editions_dir(eli_root) / EDITION_NAME
     files = {
         "manifest.json": json.dumps(
@@ -198,10 +208,12 @@ def verify_against_eli(eli_root: str | Path) -> list[str]:
     """Check this package against the edition contract of an actual ELI checkout.
 
     Loads the checkout's own edition loader and feeds it this package's manifest, then checks
-    the policy hooks and the three host modules the adapters rely on. Read-only.
+    the host modules the adapters rely on, and the policy hooks where the host calls them.
+    Read-only.
     """
     root = Path(eli_root).expanduser().resolve()
     editions_dir = _editions_dir(root)
+    hooks = takes_policy_hooks(root)
     lines: list[str] = []
 
     def check(ok: bool, text: str) -> None:
@@ -224,10 +236,11 @@ def verify_against_eli(eli_root: str | Path) -> list[str]:
     check(edition is not None, "the host's loader accepts this package's manifest.json")
     if edition is not None:
         check(edition.name == EDITION_NAME, f"edition name is '{edition.name}'")
-        check(
-            edition.policy_module == "eli_legal.edition.policy",
-            f"policy module: {edition.policy_module}",
-        )
+        if hooks:
+            check(
+                edition.policy_module == "eli_legal.edition.policy",
+                f"policy module: {edition.policy_module}",
+            )
         check(
             bool(edition.capability_categories),
             f"capability categories: {', '.join(edition.capability_categories)}",
@@ -239,7 +252,7 @@ def verify_against_eli(eli_root: str | Path) -> list[str]:
         check(bool(edition.suggested_tiers), f"licence tiers: {', '.join(edition.suggested_tiers)}")
 
     host_policy = editions_dir / "base" / "policy.py"
-    if host_policy.is_file():
+    if hooks and host_policy.is_file():
         wanted = re.findall(r"^def (\w+)\(", host_policy.read_text(encoding="utf-8"), re.M)
         for name in wanted:
             hook = getattr(policy, name, None)
@@ -256,10 +269,23 @@ def verify_against_eli(eli_root: str | Path) -> list[str]:
         ("eli/cognition/gguf_inference.py", "def generate("),
         ("eli/core/netguard.py", "def allow_network("),
         ("eli/tools/registry/capability_registry.py", "def register_capability("),
+        ("eli/bundles/shared_memory.py", "def share("),
     ):
         path = root / relative
         present = path.is_file() and symbol in path.read_text(encoding="utf-8", errors="replace")
         check(present, f"host provides {relative} :: {symbol.rstrip('(')}")
+
+    if not hooks:
+        own = editions_dir / EDITION_NAME / "manifest.json"
+        app = json.loads(own.read_text(encoding="utf-8")).get("app") if own.is_file() else None
+        check(bool(app), "the host's own legal manifest names the files of an installed ELI Legal")
+        bundles = root / "eli" / "bundles" / "__init__.py"
+        check(
+            bundles.is_file() and "eli.bundles" in bundles.read_text(encoding="utf-8"),
+            "the host opens ELI Legal as a bundle ('eli-legal bundle register')",
+        )
+        lines.append("note this host calls no edition policy hooks, so they refuse nothing here")
+        return lines
 
     manifest_path = root / "capability_manifest.json"
     if manifest_path.is_file():
@@ -295,7 +321,7 @@ def verify_against_eli(eli_root: str | Path) -> list[str]:
         "note the host discovers installed edition packages (entry-point group 'eli.editions')"
         if "entry_points" in loader_text
         else "note the host only discovers editions inside its own tree: use 'eli-legal edition "
-        "install', or apply integrations/eli_v3/discover-installed-editions.patch"
+        "install'"
     )
     if types_path.is_file():
         wired = (
@@ -317,5 +343,6 @@ __all__ = [
     "install_into_eli",
     "manifest",
     "register",
+    "takes_policy_hooks",
     "verify_against_eli",
 ]

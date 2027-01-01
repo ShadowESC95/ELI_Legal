@@ -1,6 +1,6 @@
 # Start here
 
-1. `pip install -e '.[dev,all]'`, then `eli-legal demo` to watch a synthetic dispute go from
+1. `pip install "$(python scripts/fetch_eli_sdk.py --address)" -e '.[dev,all]'`, then `eli-legal demo` to watch a synthetic dispute go from
    filing to an approved, released report, with each control narrated as it acts.
 2. `./eli_legal.sh` opens the desktop application. `eli-legal serve` starts the server and
    browser application on this machine.

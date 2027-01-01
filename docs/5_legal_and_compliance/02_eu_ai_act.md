@@ -50,7 +50,7 @@ score people, predict offending, or assess anyone's character or credibility.
 A provider that also uses the system internally is both. **Article 25** is checked on any later
 change: a deployer or distributor who puts their own name on the system, substantially modifies
 it, or changes its intended purpose becomes a provider. The responsibility matrix
-(`provider_deployer_matrix.csv`, shown in the Governance screen) allocates every duty.
+(`provider_deployer_matrix.csv`, shown on the Compliance page) allocates every duty.
 
 ## 3. When it applies
 
@@ -76,7 +76,7 @@ place before it adopts a tool, whatever the date.
 | Provision | What it requires | What the system does | Evidence | State and what remains |
 |---|---|---|---|---|
 | **Art. 8** | Comply with the requirements, taking account of intended purpose and the state of the art | The requirements below are each tied to controls | Requirements register | See each row |
-| **Art. 9** Risk management | A continuous, documented process over the lifecycle; Art. 9(2)(c): evaluate risks from post-market data; Art. 9(8): test against prior defined metrics | A risk register of 21 risks, each tied to controls and to code and tests, checked automatically. Monitoring feeds alerts from control evidence | `risk_register.csv`; `eli-legal governance`; Governance screen | **Partly.** A periodic process owned by an accountable person, and the feed from deployments back into the file, are organisational and not yet set up |
+| **Art. 9** Risk management | A continuous, documented process over the lifecycle; Art. 9(2)(c): evaluate risks from post-market data; Art. 9(8): test against prior defined metrics | A risk register, each risk tied to controls and to code and tests, checked automatically. Monitoring feeds alerts from control evidence | `risk_register.csv`; `eli-legal governance`; Compliance page | **Partly.** A periodic process owned by an accountable person, and the feed from deployments back into the file, are organisational and not yet set up |
 | **Art. 10** Data and data governance | Relevant, representative, documented data; provenance | The system trains no model unless the organisation switches training on: then only approved runs of allowed matters teach, a lawyer approves each example, personal data is minimised, a share is kept back to test, and each model carries a datasheet of its provenance and gaps (DG-01.47 to DG-01.51). Every legal source is registered with its origin, owner, licence, version and retrieval date before it can be used; every document is hashed and its origin recorded | Source register; document vault; evidence pack | **Partly.** Bites on evaluation data: the evaluation set is one synthetic matter |
 | **Art. 11, Annex IV** Technical documentation | Drawn up before placing on the market and kept up to date | Architecture, data model, controls, tests, intended purpose, limits and instructions are documented, and the registers are generated evidence | `docs/3_architecture`, `docs/4_security`, registers | **Partly.** Not yet assembled in the Annex IV structure; the application drafts the Annex IV file from the system's own records for the provider to complete and sign off (OA-05) |
 | **Art. 12** Record-keeping | Automatic logging of events over the lifetime | Every step, tool call, source with version and date, model and prompt version, hold, decision and release is logged in a signed chain; each run's record is reconciled with it | Record of actions page; evidence pack; `tests/security/test_audit.py` | **Implemented** |
@@ -135,7 +135,7 @@ documents. If a report or an extract is passed on, the labels go with it.
 | Provision | What it requires | State |
 |---|---|---|
 | **Art. 72** Post-market monitoring | A plan, running continuously, that feeds the risk management file | **Partly.** Each installation computes monitoring from control evidence. A provider-side plan and a channel for deployers to report are not set up |
-| **Art. 73** Serious incidents | Report to the market surveillance authority of the member state where it occurred. For Annex III point 8 that is the data protection supervisory authority or an authority equally independent (Art. 74(8)) | **Partly.** An incident can be marked serious for a person to assess. No reporting procedure exists |
+| **Art. 73** Serious incidents | Report to the market surveillance authority of the member state where it occurred. For Annex III point 8 that is the data protection supervisory authority or an authority equally independent (Art. 74(8)) | **Partly.** An incident can be marked serious; its deadline is counted from when the provider or deployer became aware of it, and it has an owner. Who decides and who reports is recorded by the organisation (OA-15); the system reports nothing itself |
 
 ## 10. What a deployment hands an assessor
 
@@ -146,7 +146,7 @@ documents. If a report or an extract is passed on, the labels go with it.
 | Per-run logs: plan, tool calls, sources with versions and dates, model and prompt versions (Art. 12) | The audit ledger; the evidence pack for any run |
 | Named reviewer and the record of each decision (Art. 14, 26(2)) | Review records, bound to the report's hash |
 | Training records (Art. 4) | The deployer's |
-| Post-market monitoring data (Art. 72) | Governance, Monitoring; `eli-legal monitor` |
+| Post-market monitoring data (Art. 72) | Compliance, Monitoring; `eli-legal monitor` |
 
 ## 11. The order of work for the provider
 
@@ -165,11 +165,11 @@ Up to EUR 15 million or 3% of worldwide annual turnover for breach of operator o
 to EUR 7.5 million or 1% for supplying incorrect information. The regime for smaller enterprises
 was amended by Regulation (EU) 2026/1744; read the current text.
 
-## 9. Where each requirement stands, live
+## 13. Where each requirement stands, live
 
 The requirements register lists, for every requirement above and of the GDPR and ISO/IEC 42001,
 what the software does about it. That alone would read as "partial" wherever an organisation also
-has a duty. In the application (Governance, "Requirements"; `eli-legal compliance show`) each
+has a duty. In the application (Compliance, "Requirements"; `eli-legal compliance show`) each
 requirement is instead shown as **met by the software**, **met** (the software's part done and
 the organisation's part recorded), **waiting for your organisation** (naming the action), or
 **review due**. See [Compliance and routine checks](../6_manuals/13_compliance_and_routine_checks.md).

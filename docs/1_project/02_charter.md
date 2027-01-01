@@ -2,8 +2,8 @@
 
 ELI Legal is a separate product for governed legal case preparation. It serves three kinds of
 user — a court or tribunal, a mediator or conciliator, and a party's legal representatives — and
-any legal system for which a jurisdiction pack and an approved source exist. ELI v3 can load it
-as an edition; it does not depend on ELI to run.
+any legal system for which a jurisdiction pack and an approved source exist. ELI v3 can open it
+as a bundle; it does not depend on ELI to run.
 
 **Output.** A source-linked case analysis: documents considered, chronology, issues, the evidence
 on each, the authorities located and those the parties rely on (each with its verification

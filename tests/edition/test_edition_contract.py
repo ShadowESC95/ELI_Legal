@@ -16,6 +16,8 @@ from eli_legal.domain.errors import EliLegalError, EntitlementDenied
 from eli_legal.edition import policy
 from eli_legal.edition.capabilities import CAPABILITIES, DECISIONS_NOT_EXPOSED, dispatch
 
+# Read here: the tests' own set-up clears every ELI_ variable.
+ELI_V3_ROOT = os.environ.get("ELI_V3_ROOT")
 SRC = Path(edition.__file__).resolve().parents[1]
 # The fields ELI v3's edition loader reads from a pack's manifest.
 V3_MANIFEST_FIELDS = {
@@ -296,10 +298,36 @@ def test_the_host_loader_reads_the_installed_shim(tmp_path):
     ], lines
 
 
+def test_a_host_that_opens_products_as_bundles_is_checked_and_left_alone(tmp_path):
+    root = _fake_eli(tmp_path)
+    editions = root / "eli" / "editions"
+    loader = "".join(
+        line for line in V3_LOADER_STANDIN.splitlines(keepends=True) if "policy_module" not in line
+    )
+    (editions / "__init__.py").write_text(loader, encoding="utf-8")
+    own = editions / "legal" / "manifest.json"
+    own.write_text(
+        json.dumps({"edition": "legal", "app": {"files": ["ELI_Legal*.AppImage"]}}),
+        encoding="utf-8",
+    )
+    (root / "eli" / "bundles").mkdir()
+    (root / "eli" / "bundles" / "__init__.py").write_text(
+        'ENTRY_POINT_GROUP = "eli.bundles"\n', encoding="utf-8"
+    )
+    before = own.read_bytes()
+    with pytest.raises(EliLegalError, match="bundle register"):
+        edition.install_into_eli(root, force=True)
+    assert own.read_bytes() == before and not list(own.parent.glob(".replaced_*"))
+    lines = edition.verify_against_eli(root)
+    assert not [
+        line for line in lines if line.startswith("FAIL") and "host provides" not in line
+    ], lines
+    assert not [line for line in lines if "is refused" in line]
+
+
 @pytest.mark.skipif(
-    not os.environ.get("ELI_V3_ROOT"),
-    reason="set ELI_V3_ROOT to check against a real ELI v3 checkout",
+    not ELI_V3_ROOT, reason="set ELI_V3_ROOT to check against a real ELI v3 checkout"
 )
 def test_against_a_real_eli_v3_checkout():
-    lines = edition.verify_against_eli(os.environ["ELI_V3_ROOT"])
+    lines = edition.verify_against_eli(ELI_V3_ROOT)
     assert not [line for line in lines if line.startswith("FAIL")], "\n".join(lines)

@@ -78,6 +78,7 @@ Every row id above is in `requirements_register.csv` with its controls, and
 
 - **One profile per matter.** The Definition Pack lists tribunal members and solicitors together
   as users. Here a matter belongs to the tribunal, or to a neutral, or to one party's lawyers.
-- **No fine-tuning on reviewed reports.** The pack proposed optional QLoRA training. It is left
-  out: it would place matter content in model weights that cannot be isolated or deleted.
+- **Training on reviewed reports is off by default.** The pack proposed optional QLoRA training.
+  It is offered under conditions the pack did not set (D-38): what a model learns cannot be taken
+  out of its weights, so each step is a named person's decision.
 - **No confidence scores.** Each check passes, fails, conflicts or is inconclusive.

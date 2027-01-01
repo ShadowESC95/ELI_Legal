@@ -6,7 +6,7 @@ review. It stops before the decision: it renders no verdict, award, recommendati
 or settlement terms.
 
 It is its own product with its own desktop application, command line and API. It can also be
-loaded by **ELI v3** as a separate edition (an add-on that can be licensed on its own or bundled).
+opened by **ELI v3** as a bundle (an add-on that can be licensed on its own or with ELI v3).
 
 **Status: working software, not an assured product.** Everything described below runs and is
 tested, and a full synthetic dispute goes from ingestion to approved release (`eli-legal demo`).
@@ -86,8 +86,9 @@ off. The law itself always comes from an approved source. See
 ## Run on your system
 
 Download from the [latest release](https://github.com/ShadowESC95/ELI_Legal/releases/latest) and
-check the file against `SHA256SUMS` first: the builds are not signed. An installed copy asks for a
-licence key the first time it starts (an ELI Legal key, or an ELI v3 key that includes it). The
+check the file against `SHA256SUMS` first: the builds are not signed. An installed copy
+runs for seven days from its first use without a licence key, for practice matters only; a key (an
+ELI Legal key, or an ELI v3 key that includes it) can be entered at any time. The
 full guide is [Installation](docs/6_manuals/01_installation.md); the command line is explained in
 [Using the command line](docs/6_manuals/14_command_line_guide.md).
 
@@ -242,13 +243,12 @@ case is reopened, and destroyed for good (its key destroyed) when its period end
 preservation hold keeps it. Save the databases' key once with `eli-legal database-key --out <file>`
 and keep it off the machine. See [the administrator manual](docs/6_manuals/04_administrator_manual.md#9-closing-matters-and-retention).
 
-## Loading it into ELI v3
+## Opening it from ELI v3
 
-ELI Legal is a separate package that presents itself in the shape ELI v3's edition registry
-defines: a manifest, three policy hooks and its capabilities, advertised through the
-`eli.editions` entry point. While it is active, every other host action except conversation and
-status is refused, no decision can be taken through the assistant, and capability output carries
-no matter content. See [docs/3_architecture/03_eli_v3_integration.md](docs/3_architecture/03_eli_v3_integration.md).
+ELI v3 opens ELI Legal as a **bundle**: an application of its own, with its own window, data,
+people and controls, in place of ELI v3's window or beside it. An installed copy of ELI Legal tells
+ELI v3 where it is by itself. ELI v3's assistant is given no matter content and can take no
+decision here. See [docs/3_architecture/03_eli_v3_integration.md](docs/3_architecture/03_eli_v3_integration.md).
 
 ```bash
 eli-legal edition verify --eli-root /path/to/ELI_v3.0     # read-only check against a checkout
@@ -301,7 +301,7 @@ question and Bundles menu).
 | `src/eli_legal/gui` | the desktop application |
 | `src/eli_legal/api` | the server: security layer, sign-in, routes |
 | `src/eli_legal/web` | the browser application |
-| `src/eli_legal/edition` | the ELI v3 edition pack |
+| `src/eli_legal/edition` | what it presents to an ELI that calls edition policy hooks |
 | `src/eli_legal/config` | default policy, workflow and jurisdiction packs |
 | `src/eli_legal/governance/registers` | control, risk and requirement registers, checked against the code in CI |
 | `docs/` | [the documentation](docs/README.md): project, requirements, architecture, security, legal and compliance, manuals |

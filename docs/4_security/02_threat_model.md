@@ -19,7 +19,7 @@ Each threat maps to controls in `governance/control_register.csv` and risks in
 | Confidential mediation material disclosed | HO-01.4 |
 | Silent change of model, prompt, tool or corpus | MO-01.3 |
 | Reviewer approves without reviewing | HO-01.2, MO-01.3 (signal only) |
-| Disk theft | not controlled by the software (R-14) |
+| Disk theft | DG-01.42, DG-01.44: databases and case files are encrypted. Their keys are on the same machine, so the disk must be encrypted too (R-14) |
 
 ## The server
 

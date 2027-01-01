@@ -13,7 +13,7 @@ decision-maker or a neutral. It contacts no one. It is a tool for preparation; t
 remains with the person whose judgment it is.
 
 It is its own product, with a desktop application, a browser application served by its own
-server, and a command line. It can also be loaded into ELI v3 as a separately licensed edition.
+server, and a command line. ELI v3 can open it as a bundle.
 
 ## Who it is for
 
@@ -70,10 +70,10 @@ server, and a command line. It can also be loaded into ELI v3 as a separately li
 
 | Part | What it is | Start it with |
 |---|---|---|
-| Desktop application | Sixteen pages: Start a new case, How to use, Home, Case details, Documents, Ask about the case, Progress, Who does each step, Findings, Review and approve, Record of actions, Compliance, Released to me, Legal sources, Laws and standards, Settings | the ELI Legal menu entry, or `eli-legal-gui` |
-| Server and browser application | The same sixteen pages in a browser, over HTTPS, for everyone else in a chambers, firm, court or tribunal, on the same live data as the desktop application | Settings → System → Server in the desktop application, or `eli-legal serve` |
+| Desktop application | Seventeen pages: Start a new case, How to use, Home, Case details, Documents, Ask about the case, Progress, Who does each step, Findings, Review and approve, Record of actions, Compliance, Released to me, Legal sources, Laws and standards, Train your own model, Settings | the ELI Legal menu entry, or `eli-legal-gui` |
+| Server and browser application | The same pages in a browser, except training a model, over HTTPS, for everyone else in a chambers, firm, court or tribunal, on the same live data as the desktop application | Settings → System → Server in the desktop application, or `eli-legal serve` |
 | Command line | Every operation, for scripted and administrative use | `eli-legal` |
-| ELI v3 edition | The same services, presented to ELI v3 as a separately licensed edition | see [ELI v3 integration](../3_architecture/03_eli_v3_integration.md) |
+| ELI v3 bundle | The desktop application, opened from ELI v3, with ELI v3's loaded model when it runs inside ELI v3 | see [ELI v3 integration](../3_architecture/03_eli_v3_integration.md) |
 
 All four call the same application services, so roles, gates, holds and the audit ledger behave
 identically whichever is used.
