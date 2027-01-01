@@ -131,7 +131,10 @@ def refresh_registration(target: Path | None = None) -> Path | None:
     """
     if target is None and (not installed_copy() or os.environ.get("ELI_LEGAL_MODE") == "eli_v3"):
         return None  # a source checkout, or ELI v3's own process hosting ELI Legal
-    written = [_refresh(folder) for folder in ([target] if target else [f / "bundles" for f in eli_folders()])]
+    written = [
+        _refresh(folder)
+        for folder in ([target] if target else [f / "bundles" for f in eli_folders()])
+    ]
     return next((path for path in written if path), None)
 
 
