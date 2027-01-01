@@ -4,11 +4,8 @@ Governed legal case preparation: it takes the papers in a dispute, establishes w
 
 ## New in this version
 
-- **The Mac apps open on the Macs they are for.** They were built for the build machine's own macOS 15, and an older Mac refused them. They are now built for macOS 14 on Apple silicon and macOS 13.5 on Intel, an older Mac is told so in plain words, and a release is published only once macOS has opened the finished download on both kinds of Mac.
-- **Any graphics card, and tested before it is used.** NVIDIA, AMD, Intel and built-in graphics, and the cards in Macs of both kinds, are used without installing anything. ELI Legal first compares each card's answers with the processor's on your computer; a card that gives other answers is left out and Settings says so. The first use of a model takes up to half a minute longer for this, once.
-- **Scans are read on a Mac.** The app opened from the Finder did not see the Tesseract and Poppler that Homebrew or MacPorts installed; it does now.
-- **An icon of its own.** The ELI ring with LEGAL in it, in the window, the installers, the desktop entries and the web pages.
-- **pypdf 7.4.2,** so a crafted PDF cannot make reading it use up the memory.
+- **It works with every ELI from v3 on**, so also with v4 when it comes: the newest ELI on the computer is found, and its models and graphics engine can be used. ELI Legal still works alone, and still shares nothing of a matter with ELI.
+- **Every document was read against the program and corrected**: how ELI v3 opens it, the seven-day trial, and what is encrypted.
 
 ## Still to know
 
